@@ -1,6 +1,6 @@
 [project]
 name = "tickdb-mcp"
-version = "0.2.4"
+version = "0.2.5"
 description = "TickDB market data and company fundamentals MCP server"
 readme = "README_PYPI.md"
 license = "MIT"

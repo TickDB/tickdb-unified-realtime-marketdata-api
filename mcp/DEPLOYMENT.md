@@ -2,7 +2,7 @@
 
 **语言：** **简体中文** · [繁體中文](docs/tw/DEPLOYMENT.md) · [English](docs/en/DEPLOYMENT.md)
 
-本仓库的 `mcp/` 是可独立运行的开源 Python MCP 服务。v0.2.4 提供 43 个工具（13 行情 + 29 公司财务与事件 + 1 API Key 订阅），支持外汇、贵金属、指数、美股、港股、A 股、中港期货与加密货币。
+本指南使用 `mcp/` 目录中的 v0.2.5 源码部署 47 个只读工具。市场、参数和示例见 [MCP 使用说明](README.md)。
 
 要求 Python 3.11+，或 Docker；以下说明以 Linux / Bash 为基准。行情查询与 OAuth Key 验证均需访问 `api.tickdb.ai`。HTTP 默认监听 8000 端口；公网 OAuth 需要 HTTPS 域名。
 
@@ -68,9 +68,9 @@ curl -X POST http://localhost:8000/mcp \
 在 `mcp/` 目录构建。首次安装先复制 `.env.example` 为 `.env` 并按上节配置；构建上下文已排除 `.env`、虚拟环境、数据和日志。执行以下命令：
 
 ```bash
-docker build -t tickdb-mcp:0.2.4 .
+docker build -t tickdb-mcp:0.2.5 .
 docker volume create tickdb-mcp-data
-docker run -d --restart unless-stopped -p 127.0.0.1:8000:8000 --env-file .env -e MCP_HOST=0.0.0.0 -v tickdb-mcp-data:/app/data --name tickdb-mcp tickdb-mcp:0.2.4
+docker run -d --restart unless-stopped -p 127.0.0.1:8000:8000 --env-file .env -e MCP_HOST=0.0.0.0 -v tickdb-mcp-data:/app/data --name tickdb-mcp tickdb-mcp:0.2.5
 docker logs -f tickdb-mcp
 ```
 

@@ -2,7 +2,7 @@
 
 **Other languages:** [简体中文](../../DEPLOYMENT.md) · [繁體中文](../tw/DEPLOYMENT.md)
 
-This repository's `mcp/` directory is a standalone open-source Python MCP server. v0.2.4 exposes 43 tools (13 market + 29 company fundamentals/events + 1 API key subscription), covering forex, metals, indices, US/HK/CN stocks, CN/HK futures, and crypto.
+This guide deploys all 47 read-only tools from the v0.2.5 source in `mcp/`. See the [MCP guide](README.md) for markets, parameters, and examples.
 
 Requires Python 3.11+ or Docker on Linux. All commands below use Bash. Market queries and OAuth key validation both require access to `api.tickdb.ai`. HTTP listens on port 8000 by default. Public OAuth requires an HTTPS domain.
 
@@ -68,9 +68,9 @@ For local stdio, set `MCP_TRANSPORT=stdio` and `TICKDB_API_KEY` in the client pr
 Build from `mcp/`. On first installation, copy `.env.example` to `.env` and configure it as above. The build context excludes `.env`, virtual environments, data, and logs. Run:
 
 ```bash
-docker build -t tickdb-mcp:0.2.4 .
+docker build -t tickdb-mcp:0.2.5 .
 docker volume create tickdb-mcp-data
-docker run -d --restart unless-stopped -p 127.0.0.1:8000:8000 --env-file .env -e MCP_HOST=0.0.0.0 -v tickdb-mcp-data:/app/data --name tickdb-mcp tickdb-mcp:0.2.4
+docker run -d --restart unless-stopped -p 127.0.0.1:8000:8000 --env-file .env -e MCP_HOST=0.0.0.0 -v tickdb-mcp-data:/app/data --name tickdb-mcp tickdb-mcp:0.2.5
 docker logs -f tickdb-mcp
 ```
 

@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        感谢提交 Bug！请尽量提供完整信息，方便我们快速定位问题。
+        请注明使用的接口或工具及版本。提交前请从代码、日志和截图中删除 API Key、访问令牌和连接标识。
 
   - type: textarea
     id: description

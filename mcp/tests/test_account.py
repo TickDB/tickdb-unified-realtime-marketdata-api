@@ -16,12 +16,13 @@ from tickdb_mcp.server import create_mcp
     [{"id": "test-id", "key_prefix": "test", "name": "Test key", "plan": "professional",
       "status": "active", "expires_at": "2036-05-31T20:46:00Z",
       "remaining_seconds": 305876939, "created_at": "2026-04-01T12:46:04Z"}],
-    [{"status": "expired", "remaining_seconds": -1, "expires_at": "2026-01-01T00:00:00Z"}],
-    [{"status": "active", "remaining_seconds": None, "expires_at": None}],
+    [{"status": "expired", "remaining_seconds": 0, "expires_at": "2026-01-01T00:00:00Z"}],
+    [{"key_prefix": "test", "name": "No expiry", "plan": "professional", "status": "active",
+      "remaining_seconds": None, "expires_at": None, "created_at": "2026-04-01T12:46:04Z"}],
 ])
 async def test_subscription_response_preserves_empty_expired_and_nullable_values(keys):
     body = {"code": 0, "data": {
-        "user_id": "test-user", "server_time": "2026-09-21T14:57:00Z",
+        "server_time": "2026-09-21T14:57:00Z",
         "total": len(keys), "api_keys": keys,
     }}
     http = httpx.AsyncClient(transport=httpx.MockTransport(

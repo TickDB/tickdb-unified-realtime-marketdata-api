@@ -11,7 +11,7 @@ import pytest
 from tickdb_mcp import client
 from tickdb_mcp.server import create_mcp
 
-CONTRACT = json.loads((Path(__file__).parent / "fixtures/api_contract_v021.json").read_text())
+CONTRACT = json.loads((Path(__file__).parent / "fixtures/api_contract_v025.json").read_text(encoding="utf-8"))
 OPERATIONS = CONTRACT["operations"]
 ALIASES = {"from": "from_date", "to": "to_date"}
 
@@ -20,7 +20,7 @@ ALIASES = {"from": "from_date", "to": "to_date"}
 async def test_tool_surface_matches_documented_rest_contract():
     tools = {tool.name: tool for tool in await create_mcp().list_tools()}
     assert set(tools) == {op["tool"] for op in OPERATIONS}
-    assert len(tools) == 43
+    assert len(tools) == 47
     for op in OPERATIONS:
         params = [p for p in op["parameters"] if p["in"] != "header"]
         schema = tools[op["tool"]].inputSchema
@@ -28,7 +28,8 @@ async def test_tool_surface_matches_documented_rest_contract():
         for param in params:
             prop = schema["properties"][ALIASES.get(param["name"], param["name"])]
             types = {item.get("type") for item in prop.get("anyOf", [prop])}
-            assert param["schema"]["type"] in types
+            documented = param["schema"]
+            assert {v["type"] for v in documented.get("oneOf", [documented])} <= types
             for value in param["schema"].get("enum", []):
                 assert re.search(rf"\b{re.escape(value)}\b", prop["description"])
         assert set(schema.get("required", [])) == {
@@ -38,18 +39,32 @@ async def test_tool_surface_matches_documented_rest_contract():
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("op", OPERATIONS, ids=lambda op: op["tool"])
-@pytest.mark.parametrize("optional", [True, False], ids=["all-parameters", "required-only"])
+@pytest.mark.parametrize("optional", [True, False], ids=["with-filters", "required-only"])
 async def test_mcp_call_forwards_documented_http_request(op, optional):
     params = [
         p for p in op["parameters"]
         if p["in"] != "header" and (optional or p["required"])
     ]
+    # Some optional filters cannot travel in the same request. Test exact matches
+    # independently in test_derivatives.py, and use ranges for this matrix.
+    if op["tool"] in {"get_option_contracts", "get_option_chain"}:
+        params = [p for p in params if p["name"] not in {"expiration_date", "strike_price"}]
+    elif op["tool"] == "get_recent_trades":
+        params = [p for p in params if p["name"] != "date"]
     arguments = {ALIASES.get(p["name"], p["name"]): p["sample"] for p in params}
     expected_path = op["path"]
     for p in params:
         if p["in"] == "path":
             expected_path = expected_path.replace("{" + p["name"] + "}", str(p["sample"]))
-    expected_query = {p["name"]: str(p["sample"]) for p in params if p["in"] == "query"}
+
+    def wire_value(value):
+        if isinstance(value, list):
+            return ",".join(value)
+        if isinstance(value, bool):
+            return json.dumps(value)
+        return str(value)
+
+    expected_query = {p["name"]: wire_value(p["sample"]) for p in params if p["in"] == "query"}
     body = {"code": 0, "data": {"rows": [], "nullable": None}, "page": {"next_cursor": "abc=="}}
     requests = []
 

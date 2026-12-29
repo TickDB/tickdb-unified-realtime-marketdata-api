@@ -245,7 +245,7 @@ def register(mcp: FastMCP) -> None:
     async def get_fund_holdings_latest(
         symbol: Symbol,
         type: StockType = None,
-        limit: Annotated[int | None, Field(description="Page size, from 1 to 500; upstream default 200")] = None,
+        limit: Annotated[int | None, Field(description="Page size, from 1 to 500; upstream default 100")] = None,
         cursor: Annotated[str | None, Field(description="Pagination cursor from page.next_cursor")] = None,
     ) -> dict:
         """Get disclosed fund holdings and portfolio weights with cursor pagination.

@@ -4,11 +4,11 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-lightgrey.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey.svg)](LICENSE)
 
-> 本目录是 [tickdb-unified-realtime-marketdata-api](../) 仓库的 MCP 服务端实现，当前版本 **v0.2.4**，可作为 Python 包或 Docker 容器独立部署。
+> 托管服务与本目录源码均为 **v0.2.5**。[PyPI](https://pypi.org/project/tickdb-mcp/) 上的 v0.2.4 提供 43 个工具。如需以下 47 个工具，请连接托管服务或按下方步骤从源码安装。
 
-**TickDB-MCP** 通过 [Model Context Protocol](https://modelcontextprotocol.io) 为 AI 助手提供 **43 个工具：13 个行情工具、29 个公司财务与基本面工具、1 个 API Key 订阅查询工具**。工具调用由 [TickDB REST API](https://tickdb.ai) 提供数据；本服务不提供 WebSocket 流式订阅。
+**TickDB-MCP** 通过 [Model Context Protocol](https://modelcontextprotocol.io) 为 AI 助手提供 13 个通用行情工具、3 个美股期权工具、29 个公司财务与基本面工具、2 个账户与连接查询工具。每个工具对应一个 [TickDB REST API](https://docs.tickdb.ai) GET 请求，实时推送请直接接入 WebSocket。
 
-行情覆盖 **外汇 · 贵金属 · 指数 · 美股 · 港股 · A 股 · 中港期货 · 加密货币**。公司财务与基本面覆盖美股、港股和 A 股，具体可用性取决于品种、披露时间及 API Key 套餐权限。
+行情覆盖 **外汇 · 贵金属 · 指数 · 美股 · 港股 · A 股 · 美股期权 · 期货 · 加密货币**。公司财务与基本面覆盖美股、港股和 A 股，具体可用性取决于品种、披露时间及 API Key 套餐权限。
 
 **链接：** [官网](https://tickdb.ai) · [API 文档](https://docs.tickdb.ai) · [联系我们](mailto:support@tickdb.ai)
 
@@ -24,7 +24,6 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
 cp .env.example .env
-# 保持服务器 Key 为空，由客户端通过 X-TickDB-Key 提供自己的 Key
 python main.py
 ```
 
@@ -62,7 +61,7 @@ Claude Desktop 本地模式使用 `MCP_TRANSPORT=stdio`、Python 命令及 `TICK
 
 ChatGPT / Claude 网页端使用 OAuth 连接。公开托管 URL 为 `https://mcp.tickdb.ai/oauth`；自部署使用 `https://你的域名/oauth`。用户在授权页面验证自己的 TickDB API Key 并确认授权，无需自定义请求头。
 
-OAuth **默认关闭**，启用时使用单实例服务、持久化本地 SQLite 和公网 HTTPS。现有 `/mcp` 请求头接入与 stdio 模式仍可使用相同的 43 个工具。
+OAuth **默认关闭**，启用时使用单实例服务、持久化本地 SQLite 和公网 HTTPS。现有 `/mcp` 请求头接入与 stdio 模式仍可使用相同的 47 个工具。
 
 启用 OAuth 不会自动保护 `/mcp`。公开代理整个服务时，`/mcp` 仍按独立认证规则运行；匿名 HTTP 请求不能使用服务器共享 Key。
 
@@ -89,9 +88,9 @@ python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().d
 Python 部署使用可写的本地数据库路径。Docker 部署把数据库路径改为 `/app/data/oauth.sqlite3`，并在 `mcp/` 中执行以下命令：
 
 ```bash
-docker build -t tickdb-mcp:0.2.4 .
+docker build -t tickdb-mcp:0.2.5 .
 docker volume create tickdb-mcp-data
-docker run -d --name tickdb-mcp --restart unless-stopped -p 127.0.0.1:8000:8000 --env-file .env -e MCP_HOST=0.0.0.0 -v tickdb-mcp-data:/app/data tickdb-mcp:0.2.4
+docker run -d --name tickdb-mcp --restart unless-stopped -p 127.0.0.1:8000:8000 --env-file .env -e MCP_HOST=0.0.0.0 -v tickdb-mcp-data:/app/data tickdb-mcp:0.2.5
 ```
 
 配置、数据库与密钥须保存在 Git 和镜像之外。SQLite 网络共享不适合作为多实例存储。
@@ -135,7 +134,7 @@ server {
 - 常规升级时保留同一加密密钥、数据库路径或数据卷、公网 origin、回调白名单及已有授权。升级前一致性备份配置与数据库，可使用 SQLite 备份接口，或停止服务后再复制数据库；如存在 WAL 须包含尚未合并的数据。替换代码或镜像时不要删除、重新初始化数据库或重新生成加密密钥。保留旧镜像以便回滚。
 - 加密密钥或数据库绑定的公网 resource 改变时，服务启动校验会失败。首次公开部署后检查发现、浏览器授权、工具发现与调用，以及客户端重连。
 
-## 43 个 MCP 工具
+## 47 个 MCP 工具
 
 ### 行情工具（13 个）
 
@@ -146,8 +145,8 @@ server {
 | `get_kline_latest` | 当前未收盘 K 线；支持股票复权 |
 | `get_ex_factors` | 美股、港股、A 股前复权／后复权因子 |
 | `get_order_book` | 买卖盘深度 |
-| `get_recent_trades` | 逐笔成交明细 |
-| `get_available_symbols` | 查询可交易品种，含中国与香港期货 |
+| `get_recent_trades` | 最近逐笔或指定日期、时间范围的历史逐笔 |
+| `get_available_symbols` | 查询品种、美股期权标的和期货合约，支持分页 |
 | `get_stock_info` | 股票基本信息，如 EPS、BPS、股息率 |
 | `get_intraday` | 当日分时数据 |
 | `get_trading_sessions` | 单个或全部股票市场的交易时段 |
@@ -155,7 +154,27 @@ server {
 | `get_market_metrics` | PE/PB、市值及资金流等指标 |
 | `get_capital_flow` | 大中小单资金流向 |
 
-买卖盘与逐笔成交支持美股、港股、A 股、中港期货和加密货币。股票信息、分时、交易时段、交易日历、复权因子与股票指标的适用范围为美股、港股和 A 股。
+买卖盘与最近逐笔支持美股、港股、A 股、美股期权、美国及中港期货和加密货币。股票信息、分时、交易时段、交易日历、复权因子与股票指标的适用范围为美股、港股和 A 股。
+
+### 美股期权工具（3 个）
+
+| 工具 | 用法 |
+|---|---|
+| `get_option_contracts` | 按标的查合约。用 `offset` 翻页，`expired=true` 可查已到期合约。 |
+| `get_option_snapshots` | 用 1–50 个完整合约代码查报价、成交、Greeks、隐含波动率和未平仓量。 |
+| `get_option_chain` | 按标的比较不同合约的快照。每页 1–250 条，用 `cursor` 翻页。 |
+
+1. 调用 `get_option_contracts(symbol="NVDA", contract_type="call")`，从 `data.products[].symbol` 选取未到期合约。下一页用 `data.pagination.offset + data.pagination.count`，达到 `total` 或本页为空时停止。`offset` 上限为 20000，超出时按到期日或行权价拆分查询。
+2. 查询单份快照可用 `get_option_snapshots(symbols="NVDA270104C00132000")`。请将示例替换为刚查到的合约，批量查询传数组或英文逗号分隔的字符串。重复项计入上限且只返回一份。按 `data[].details.symbol` 匹配，检查顶层 `unavailable_symbols`。`day` 或 `last_trade` 为空对象时，保留缺失状态。
+3. 比较整链时，先调用 `get_option_chain(symbol="NVDA", contract_type="call", limit=10)`，读取 `data.results[]`。把非空的 `data.next_cursor` 原样传给下一次的 `cursor`，保持筛选条件与 `limit` 不变，空字符串表示结束。
+
+### 期货筛选与历史逐笔
+
+调用 `get_available_symbols(market="US", type="futures", exchange="CME", category="equity")` 查美国股指期货。美股期权和期货均用返回的完整合约代码查询 `get_ticker`、`get_kline`、`get_kline_latest`、`get_order_book` 和 `get_recent_trades`，无需另加市场后缀。
+
+例如 `get_recent_trades(symbol="ESZ6", type="futures", date="20261204", limit=25)` 返回该交易时段最后 25 笔，按时间升序排列。`date` 也可换成成对的 `start_time`、`end_time`（RFC 3339 或 Unix 毫秒）。美股期权按成交日，超限取最早的成交。美国期货按交易时段结束日，中国内地期货按包含所属夜盘的交易日，两者超限取最近的成交。香港期货仅支持最近逐笔。
+
+中国内地期货历史逐笔支持月份合约（如 `TL2703`）和主力连续合约（如 `TL8888`）。成交量以手计，`timestamp` 为 Unix 毫秒，精度为秒（`time_precision=second`）。同一时间可有多笔成交，请保留字符串 `id`。
 
 ### 公司财务与基本面工具（29 个）
 
@@ -172,7 +191,9 @@ server {
 
 财报工具覆盖利润表、资产负债表及现金流量表；TTM 支持利润表或现金流量表。最新与历史估值当前返回 PE。其他事件日历须传入 `category`。
 
-### API Key 订阅工具（1 个）
+### 账户与连接查询工具（2 个）
+
+`get_connection_subscriptions()` 通过 `GET /v1/connections/subscriptions` 查询当前 Key 下的在线 WebSocket 连接。在 `data.connections[].subscriptions[]` 查看频道和状态。登记成功不能证明已收到行情。MCP 不建立 WebSocket 连接，也不发起订阅。
 
 `get_api_key_subscriptions()` 无查询参数，调用 `GET /v1/apikeys/subscriptions`，查询 Key 的套餐、状态、到期时间和剩余秒数，无需 TickDB 网站登录。保留 API 返回的账户级订阅响应；OAuth 授权页面仅展示本次提交 Key 的对应信息。到期判断使用响应中的服务器时间，缺失或 null 值不能视为零。
 
@@ -186,11 +207,12 @@ server {
 | 美股 | `AAPL.US`、`TSLA.US` |
 | 港股 | `700.HK`、`9988.HK` |
 | A 股 | `600519.SH`、`000858.SZ` |
-| 中港期货 | 用 `get_available_symbols(type="futures")` 查询，如 `BU2609`、`HSI8888` |
+| 美股期权 | 用 `get_available_symbols(type="options", market="US")` 找标的，如 `NVDA`。用 `get_option_contracts` 查完整合约代码。 |
+| 期货 | 用 `get_available_symbols(type="futures", market="US")` 查询美国合约。中国内地和香港分别传 `market="CN"`、`market="HK"`。 |
 | 加密货币 | `BTCUSDT`、`ETHUSDT` |
 
 - K 线周期为 `1m`、`3m`、`5m`、`15m`、`30m`、`1h`、`2h`、`4h`、`1d`、`1w`、`1M`；历史最后一根 K 线可能仍在形成，复权历史可能变化。
-- 股票信息最多 500 个代码；行情快照、最新 K 线和分时最多 50 个代码。逐笔成交查询默认 100 条、最多 1000 条。
+- 股票信息最多 500 个代码，行情快照、最新 K 线和分时最多 50 个代码。最近逐笔默认 100 条、最多 1000 条，历史逐笔默认 1000 条、最多 10000 条。
 - 分红、基金持仓与事件日历使用顶层 `page.next_cursor` 翻页，筛选条件须保持一致。日历省略日期时，后续页复用首次响应的日期范围。
 - `get_trading_sessions` 可省略 `market` 以查询全部市场，交易时间按市场当地时区解释。交易日历单次跨度最多 31 天，开始日期须在最近一年内。
 - 多数行情时间戳为毫秒，资金流向为秒，财务记录按日期或 RFC3339 字段解析。缺失值和 null 不等于零；日历分页复用首次响应的 `data.from` 与 `data.to`。
@@ -253,6 +275,7 @@ mcp/
 │       ├── account.py
 │       ├── fundamentals.py
 │       ├── market.py
+│       ├── options.py
 │       └── stock.py
 ├── tests/
 ├── examples/
@@ -269,9 +292,9 @@ CI 位于父仓库的 [../.github/workflows/mcp-ci.yml](../.github/workflows/mcp
 
 ```bash
 cd mcp
-docker build -t tickdb-mcp:0.2.4 .
+docker build -t tickdb-mcp:0.2.5 .
 docker volume create tickdb-mcp-data
-docker run -d --name tickdb-mcp --restart unless-stopped -p 127.0.0.1:8000:8000 --env-file .env -e MCP_HOST=0.0.0.0 -v tickdb-mcp-data:/app/data tickdb-mcp:0.2.4
+docker run -d --name tickdb-mcp --restart unless-stopped -p 127.0.0.1:8000:8000 --env-file .env -e MCP_HOST=0.0.0.0 -v tickdb-mcp-data:/app/data tickdb-mcp:0.2.5
 ```
 
 构建直接使用本目录源码与 Dockerfile。客户端访问本机 `http://localhost:8000/mcp`；远程访问及 OAuth 部署使用 HTTPS 反向代理。启用 OAuth 时，按上方[自部署配置](#oauth-setup)挂载数据库持久化卷并保留同一加密密钥。

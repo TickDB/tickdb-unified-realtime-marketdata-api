@@ -6,21 +6,21 @@ body:
   - type: markdown
     attributes:
       value: |
-        如果你发现 TickDB 返回的数据与其他平台不一致，请提供以下信息，方便我们排查。
+        请注明市场、完整代码、查询时间和时区。提交前请从请求、响应和截图中删除 API Key、访问令牌和连接标识。
 
   - type: input
     id: api
     attributes:
       label: API 接口
-      placeholder: /api/v1/market/kline
+      placeholder: GET /v1/market/kline
     validations:
       required: true
 
   - type: input
     id: url
     attributes:
-      label: 完整请求 URL
-      placeholder: https://api.tickdb.ai/...
+      label: 请求路径和参数（请删除密钥）
+      placeholder: /v1/market/kline?symbol=700.HK&interval=1h
 
   - type: input
     id: symbol
@@ -34,7 +34,7 @@ body:
     id: expected
     attributes:
       label: 预期结果
-      description: 你对比的数据来源（如：同花顺 / 东方财富 / 交易所官网）
+      description: 请注明用于对比的数据来源，例如交易所官网。
 
   - type: textarea
     id: actual

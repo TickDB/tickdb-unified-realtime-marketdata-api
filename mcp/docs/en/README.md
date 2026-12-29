@@ -4,11 +4,11 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-lightgrey.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey.svg)](../../LICENSE)
 
-> This directory contains the MCP server implementation for [tickdb-unified-realtime-marketdata-api](../../../), version **v0.2.4**, deployable as a standalone Python package or Docker container.
+> The hosted service and this source tree are **v0.2.5**. The v0.2.4 package on [PyPI](https://pypi.org/project/tickdb-mcp/) provides 43 tools. To use all 47 tools below, connect to the hosted service or install from source.
 
-**TickDB-MCP** connects AI assistants through the [Model Context Protocol](https://modelcontextprotocol.io) with **43 tools: 13 market data tools, 29 company financials and fundamentals tools, and 1 API Key subscription tool**. Calls use the [TickDB REST API](https://tickdb.ai); this service does not provide WebSocket streaming subscriptions.
+**TickDB-MCP** connects AI assistants through the [Model Context Protocol](https://modelcontextprotocol.io) with 13 general market data tools, 3 US options tools, 29 fundamentals and event tools, and 2 account and connection tools. Each tool maps to one [TickDB REST API](https://docs.tickdb.ai) GET request. Connect directly to WebSocket for streaming data.
 
-Market data covers **forex · precious metals · indices · US stocks · HK stocks · A-shares · China/Hong Kong futures · crypto**. Financials and fundamentals cover US/HK/CN stocks; availability depends on the symbol, disclosure period, and API Key plan permissions.
+Market data covers **forex · precious metals · indices · US stocks · HK stocks · A-shares · US options · futures · crypto**. Financials and fundamentals cover US/HK/CN stocks; availability depends on the symbol, disclosure period, and API Key plan permissions.
 
 **Links:** [Website](https://tickdb.ai) · [API Docs](https://docs.tickdb.ai) · [Contact Us](mailto:support@tickdb.ai)
 
@@ -24,7 +24,6 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
 cp .env.example .env
-# Leave the server Key empty; clients supply their own X-TickDB-Key
 python main.py
 ```
 
@@ -63,7 +62,7 @@ Claude Desktop local mode uses `MCP_TRANSPORT=stdio`, a Python command, and the 
 
 ChatGPT / Claude web clients connect through OAuth. Use `https://mcp.tickdb.ai/oauth` for the public hosted service or `https://your-domain/oauth` for your deployment. Users verify their own TickDB API Key on the consent page and explicitly approve access; no custom header is required.
 
-OAuth is **disabled by default**. Enable it on a single instance with public HTTPS and persistent local SQLite storage. Header-based `/mcp` access and stdio continue to provide the same 43 tools.
+OAuth is **disabled by default**. Enable it on a single instance with public HTTPS and persistent local SQLite storage. Header-based `/mcp` access and stdio continue to provide the same 47 tools.
 
 Enabling OAuth does not automatically protect `/mcp`. When proxying the entire service publicly, `/mcp` still follows its separate authentication rules; anonymous HTTP requests cannot use the shared server Key.
 
@@ -90,9 +89,9 @@ python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().d
 The service must be able to write the local database directory. For Docker, use `/app/data/oauth.sqlite3` and run these commands from `mcp/`:
 
 ```bash
-docker build -t tickdb-mcp:0.2.4 .
+docker build -t tickdb-mcp:0.2.5 .
 docker volume create tickdb-mcp-data
-docker run -d --name tickdb-mcp --restart unless-stopped -p 127.0.0.1:8000:8000 --env-file .env -e MCP_HOST=0.0.0.0 -v tickdb-mcp-data:/app/data tickdb-mcp:0.2.4
+docker run -d --name tickdb-mcp --restart unless-stopped -p 127.0.0.1:8000:8000 --env-file .env -e MCP_HOST=0.0.0.0 -v tickdb-mcp-data:/app/data tickdb-mcp:0.2.5
 ```
 
 Keep configuration, encryption keys, and databases outside Git and images. Network-shared SQLite is not a supported multi-instance store.
@@ -138,7 +137,7 @@ New ChatGPT connections use `https://chatgpt.com/connector_platform_oauth_redire
 - Before upgrades, back up the configuration and database consistently, including any outstanding WAL data, using SQLite's backup API or stopping the service before copying the database. Replace code or images while retaining the same encryption key, database path/volume, public origin, callback allowlist, and valid authorizations. Do not delete or reinitialize the database or regenerate the key during ordinary upgrades. Keep the previous image and backups for rollback.
 - Changing the encryption key or database-bound public resource causes startup validation to fail. After deployment, check discovery, browser authorization, tool discovery/calls, and client reconnection.
 
-## 43 MCP Tools
+## 47 MCP Tools
 
 ### Market Data Tools (13)
 
@@ -149,8 +148,8 @@ New ChatGPT connections use `https://chatgpt.com/connector_platform_oauth_redire
 | `get_kline_latest` | Current unfinished candle, including stock adjustment |
 | `get_ex_factors` | US/HK/CN stock adjustment factors |
 | `get_order_book` | Bid/ask depth |
-| `get_recent_trades` | Recent tick-by-tick trades |
-| `get_available_symbols` | Discover tradable symbols, including China/Hong Kong futures |
+| `get_recent_trades` | Recent trades or historical trades by date or time range |
+| `get_available_symbols` | Discover symbols, US option underlyings, and futures contracts with pagination |
 | `get_stock_info` | Stock information such as EPS, BPS, and dividend yield |
 | `get_intraday` | Intraday data |
 | `get_trading_sessions` | Session schedules for one or all stock markets |
@@ -158,7 +157,27 @@ New ChatGPT connections use `https://chatgpt.com/connector_platform_oauth_redire
 | `get_market_metrics` | PE/PB, market cap, capital flow, and related metrics |
 | `get_capital_flow` | Large/medium/small order flow |
 
-Order books and tick-by-tick trades support US/HK/CN stocks, China/Hong Kong futures, and crypto. Stock information, intraday data, sessions, calendars, adjustment factors, and stock metrics apply to US/HK/CN stocks.
+Order books and recent trades cover US/HK/CN stocks, US options, US/CN/HK futures, and crypto. Stock information, intraday data, sessions, calendars, adjustment factors, and stock metrics apply to US/HK/CN stocks.
+
+### US Options Tools (3)
+
+| Tool | Usage |
+|---|---|
+| `get_option_contracts` | Find contracts by underlying. Page with `offset`. Set `expired=true` for expired contracts. |
+| `get_option_snapshots` | Get quotes, trades, Greeks, implied volatility, and open interest for 1–50 full contract codes. |
+| `get_option_chain` | Compare snapshots for one underlying. Page with `cursor`, requesting 1–250 results at a time. |
+
+1. Call `get_option_contracts(symbol="NVDA", contract_type="call")` and pick unexpired contracts from `data.products[].symbol`. Advance by setting `offset` to `data.pagination.offset + data.pagination.count`. Stop at `total` or an empty page. Narrow the expiry or strike range before exceeding offset 20000.
+2. Call `get_option_snapshots(symbols="NVDA270104C00132000")` with a current code from the directory. For a batch, pass a list or comma-separated string. Duplicates count toward the limit and return once. Match by `data[].details.symbol` and check top-level `unavailable_symbols`. Empty `day` or `last_trade` objects indicate missing data.
+3. To compare a chain, start with `get_option_chain(symbol="NVDA", contract_type="call", limit=10)` and read `data.results[]`. Pass each nonempty `data.next_cursor` unchanged as `cursor` with the same filters and `limit`. Stop at an empty string.
+
+### Futures filters and historical trades
+
+Call `get_available_symbols(market="US", type="futures", exchange="CME", category="equity")` to find US equity futures. For options and futures, use the returned full contract code without adding a market suffix in `get_ticker`, `get_kline`, `get_kline_latest`, `get_order_book`, and `get_recent_trades`.
+
+For example, `get_recent_trades(symbol="ESZ6", type="futures", date="20261204", limit=25)` requests the last 25 trades for the session in ascending order. You can replace `date` with both `start_time` and `end_time` (RFC 3339 or Unix milliseconds). US options use the trade date and keep the earliest trades when truncated. US futures use the session end date and mainland Chinese futures use the trading day including its night session. Both keep the latest trades when truncated. Hong Kong futures support recent trades only.
+
+For mainland China, historical trades cover delivery month contracts such as `TL2703` and main continuous contracts such as `TL8888`. Quantities are in lots. Unix millisecond timestamps have one-second precision (`time_precision=second`). Keep the string `id` because multiple trades can share a timestamp.
 
 ### Company Financials and Fundamentals Tools (29)
 
@@ -175,7 +194,9 @@ Order books and tick-by-tick trades support US/HK/CN stocks, China/Hong Kong fut
 
 Financial tools cover income statements, balance sheets, and cash-flow statements; TTM supports income or cash-flow statements. Current and historical valuation tools currently return PE. The other-events calendar requires `category`.
 
-### API Key Subscription Tool (1)
+### Account and Connection Tools (2)
+
+`get_connection_subscriptions()` calls `GET /v1/connections/subscriptions` to inspect live WebSocket connections for the current Key. Read channels and registration status in `data.connections[].subscriptions[]`. Registration does not confirm delivery. MCP never opens a WebSocket or subscribes to streams.
 
 `get_api_key_subscriptions()` takes no query parameters and calls `GET /v1/apikeys/subscriptions` to return plan, status, expiration, and remaining seconds without a TickDB website login. The tool retains the account-level subscription response; the OAuth consent page displays only information matching the submitted Key. Use server-provided times for expiration checks; missing or null values are not zero.
 
@@ -189,11 +210,12 @@ Financial tools cover income statements, balance sheets, and cash-flow statement
 | US stocks | `AAPL.US`, `TSLA.US` |
 | HK stocks | `700.HK`, `9988.HK` |
 | A-shares | `600519.SH`, `000858.SZ` |
-| China/Hong Kong futures | Discover with `get_available_symbols(type="futures")`, e.g. `BU2609`, `HSI8888` |
+| US options | Use `get_available_symbols(type="options", market="US")` to find underlyings such as `NVDA`. Find full codes with `get_option_contracts`. |
+| Futures | Call `get_available_symbols(type="futures", market="US")` for US contracts. Use `market="CN"` for mainland China or `market="HK"` for Hong Kong. |
 | Crypto | `BTCUSDT`, `ETHUSDT` |
 
 - K-line intervals: `1m`, `3m`, `5m`, `15m`, `30m`, `1h`, `2h`, `4h`, `1d`, `1w`, `1M`. The last historical candle may still be forming, and adjusted history may change.
-- Stock information accepts up to 500 symbols; ticker, latest K-line, and intraday accept 50. Tick-by-tick trade queries default to 100 with a maximum of 1000.
+- Stock information accepts up to 500 symbols. Ticker, latest candles, and intraday accept 50. Recent trades default to 100 and allow up to 1000. Historical trades default to 1000 and allow up to 10000.
 - Dividends, fund holdings, and event calendars paginate with top-level `page.next_cursor`; keep filters unchanged. If calendar dates are omitted, reuse the first response's `data.from` and `data.to` on subsequent pages.
 - `get_trading_sessions` can omit `market` to retrieve all markets; trading times are market-local. Trading calendar requests span at most 31 days and start within the most recent year.
 - Most market timestamps use milliseconds, capital flow uses seconds, and financial records use documented date/RFC3339 fields. Missing or null values are not zero.
@@ -256,6 +278,7 @@ mcp/
 │       ├── account.py
 │       ├── fundamentals.py
 │       ├── market.py
+│       ├── options.py
 │       └── stock.py
 ├── tests/
 ├── examples/
@@ -272,9 +295,9 @@ From the repository root, enter `mcp/` and build directly. Run:
 
 ```bash
 cd mcp
-docker build -t tickdb-mcp:0.2.4 .
+docker build -t tickdb-mcp:0.2.5 .
 docker volume create tickdb-mcp-data
-docker run -d --name tickdb-mcp --restart unless-stopped -p 127.0.0.1:8000:8000 --env-file .env -e MCP_HOST=0.0.0.0 -v tickdb-mcp-data:/app/data tickdb-mcp:0.2.4
+docker run -d --name tickdb-mcp --restart unless-stopped -p 127.0.0.1:8000:8000 --env-file .env -e MCP_HOST=0.0.0.0 -v tickdb-mcp-data:/app/data tickdb-mcp:0.2.5
 ```
 
 The build uses this directory's source and Dockerfile; optional `RELEASE_VERSION` and `VCS_REF` build arguments set OCI image labels. Connect locally at `http://localhost:8000/mcp`; use an HTTPS reverse proxy for remote or OAuth access. The container works in `/app`, so `data/oauth.sqlite3` also resolves inside the persistent `/app/data` volume. Retain the same volume and encryption key for OAuth; see [OAuth configuration](#oauth-setup). Recreate the container after changing `.env`; `docker restart` does not update injected environment variables. See the [deployment guide](DEPLOYMENT.md) for background services and cloud hosting.

@@ -166,13 +166,13 @@ async def test_discovery_and_legacy_auth_are_independent(http):
 
 
 @pytest.mark.parametrize("method", ["none", "client_secret_post"])
-async def test_complete_flow_reuses_43_tools_and_only_bound_key(http, upstream, method):
+async def test_complete_flow_reuses_all_tools_and_only_bound_key(http, upstream, method):
     registration = (await register(http, method)).json()
     registration, tokens = await grant(http, registration=registration)
     assert upstream.calls[0].request.headers["X-API-Key"] == KEY
     assert not upstream.calls[0].request.url.query
     listed = payload(await rpc(http, tokens["access_token"]))
-    assert len(listed["result"]["tools"]) == 43
+    assert len(listed["result"]["tools"]) == 47
     upstream.calls.clear()
     called = payload(await rpc(http, tokens["access_token"], "tools/call",
                                {"name": "get_api_key_subscriptions", "arguments": {}}))
@@ -643,7 +643,7 @@ async def test_disabled_oauth_requires_no_oauth_configuration(configuration, mon
     async with app.app.router.lifespan_context(app.app):
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost:8000") as http:
             result = payload(await rpc(http, "legacy-secret", path="/mcp"))
-            assert len(result["result"]["tools"]) == 43
+            assert len(result["result"]["tools"]) == 47
             assert (await http.get("/.well-known/oauth-authorization-server",
                                    headers={"Authorization": "Bearer legacy-secret"})).status_code == 404
 
@@ -714,7 +714,7 @@ async def test_stdio_stays_available_without_oauth_config(tmp_path):
     root = Path(__file__).resolve().parents[1]
     parameters = StdioServerParameters(command=sys.executable, args=[str(root / "main.py")],
         cwd=str(tmp_path), env={"MCP_TRANSPORT": "stdio", "OAUTH_ENABLED": "true",
-                               "OAUTH_PUBLIC_URL": "", "OAUTH_ENCRYPTION_KEY": "", "LOG_LEVEL": "INFO"})
+                               "OAUTH_PUBLIC_URL": "", "OAUTH_ENCRYPTION_KEY": "", "LOG_LEVEL": "ERROR"})
     async with stdio_client(parameters) as (read, write), ClientSession(read, write) as session:
         await session.initialize()
-        assert len((await session.list_tools()).tools) == 43
+        assert len((await session.list_tools()).tools) == 47

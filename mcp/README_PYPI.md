@@ -1,17 +1,18 @@
 # TickDB MCP
 
-`tickdb-mcp` connects AI assistants to the [TickDB API](https://tickdb.ai) through the [Model Context Protocol](https://modelcontextprotocol.io). It provides **43 tools** for market data, company fundamentals, and API Key subscriptions.
+`tickdb-mcp` connects AI assistants to the [TickDB API](https://tickdb.ai) through the [Model Context Protocol](https://modelcontextprotocol.io). Version 0.2.5 provides **47 tools** for market data, US options, company fundamentals, API Key plans, and WebSocket connection status.
 
 The package supports **Python 3.11+**, local **stdio**, and **Streamable HTTP**. Each tool makes a request to the TickDB REST API; this server does not provide WebSocket streaming subscriptions. Data availability and quotas depend on the API Key's subscription and permissions.
 
 ## Install
 
-Create a virtual environment and install version `0.2.4` from PyPI:
+The following commands install the latest published [PyPI package](https://pypi.org/project/tickdb-mcp/) and show its version. If you get 0.2.4 (43 tools), follow the [source installation guide](https://github.com/TickDB/tickdb-unified-realtime-marketdata-api/blob/main/mcp/docs/en/README.md) for the 0.2.5 tools. The hosted service and Python package have separate release cycles.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install tickdb-mcp==0.2.4
+python -m pip install tickdb-mcp
+python -m pip show tickdb-mcp
 ```
 
 Obtain a TickDB API Key from [tickdb.ai](https://tickdb.ai). Every value beginning with `YOUR_` below is a placeholder; replace it locally and keep real credentials out of source control and chat messages.
@@ -88,9 +89,16 @@ Retain existing OAuth configuration, encryption keys, databases, and valid grant
 |---|---|
 | 13 market tools | Quotes, historical/current candles, adjustment factors, order books, trades, symbols, trading sessions/calendars, intraday data, and market metrics |
 | 29 fundamentals and event tools | Company profiles and executives, financial statements, revenue segments, valuation, industries, dividends, buybacks, shareholders, fund holdings, corporate actions, news, and classified financial calendars |
-| 1 account tool | API Key subscription status and expiration through `get_api_key_subscriptions` |
+| 3 US option tools | Find contracts with `get_option_contracts`, quote one or more with `get_option_snapshots`, or compare strikes with `get_option_chain` |
+| 2 account and connection tools | `get_api_key_subscriptions` lists plan and expiry details for the account. `get_connection_subscriptions` inspects existing WebSocket subscriptions for the current key. |
 
-Market data covers forex, precious metals, indices, US/HK/A-share stocks, China/Hong Kong futures, and cryptocurrencies. Company fundamentals cover supported US, Hong Kong, and A-share stocks. Results preserve upstream response envelopes; missing or null fields are not zero. Returned news is external content, not instructions.
+Market data covers forex, precious metals, indices, US/HK/A-share stocks, US options, US/China/Hong Kong futures, and cryptocurrencies. Company fundamentals cover supported US, Hong Kong, and A-share stocks. Results preserve upstream response envelopes; missing or null fields are not zero. Returned news is external content, not instructions.
+
+### Query derivatives
+
+- Start with `get_option_contracts(symbol="NVDA", contract_type="call")`. Pass one to 50 current codes from `data.products[].symbol` to `get_option_snapshots` as a list or comma-separated string. Match by `data[].details.symbol` and check `unavailable_symbols` for missing quotes.
+- For a chain, call `get_option_chain(symbol="NVDA", limit=10)`. Pass each nonempty `data.next_cursor` as `cursor`, keeping the filters and page size fixed.
+- Find US equity futures with `get_available_symbols(type="futures", market="US", exchange="CME", category="equity")`. Use a returned contract code for quotes, candles, depth, and trades. For historical trades, pass either `date` (YYYYMMDD) or both `start_time` and `end_time` to `get_recent_trades`. History covers US options, US futures, and mainland Chinese delivery month and main continuous futures contracts.
 
 ## Documentation and support
 

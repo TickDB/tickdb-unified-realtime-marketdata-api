@@ -2,9 +2,9 @@
 
 <img src="assets/logo.svg" alt="TickDB Logo" width="320">
 
-# TickDB — Unified Real-time Market Data API for Forex, Stocks, Futures, Crypto
+# TickDB — Unified Real-Time Market Data API
 
-*One connection for Forex, Precious Metals, Indices, US Stocks, HK Stocks, A-Shares, China/Hong Kong Futures, and Crypto*
+*One connection for Forex, Precious Metals, Indices, US Stocks, HK Stocks, A-Shares, US Options, Futures, and Crypto*
 
 *Open-source toolkit · API docs + AI Skill + MCP server implementation*
 
@@ -24,18 +24,18 @@
 
 TickDB is an **AI-native real-time market data API** for developers, AI agents, and multi-market financial applications.
 
-Through **one connection**, access real-time and historical market data across Forex, Precious Metals, Indices, US Stocks (NASDAQ / NYSE), HK Stocks, A-Shares, China/Hong Kong Futures, and Cryptocurrency — all through a unified interface.
+Through **one connection**, access real-time and historical market data across Forex, Precious Metals, Indices, US Stocks (NASDAQ / NYSE), HK Stocks, A-Shares, US Options, Futures, and Cryptocurrency — all through a unified interface.
 
 It is built for developers who **require reliable, low-latency, and production-grade** market data without the overhead of managing multiple data sources, protocols, or vendors.
 
-> Supports tick-by-tick trades, order book depth, and candlestick (K-line) data via REST API and WebSocket streams,
+> Supports tick-by-tick trades, order book depth, and candlestick (K-line) data via REST, with WebSocket streams for tickers, order books, and trades,
 > covering quantitative trading, AI agents, real-time market dashboards, trading platforms, and market data analytics.
 
 ---
 
 ## Quick Start
 
-**Full source code in this repo**: [`SKILL/`](SKILL/) (AI Skill with API references) · [`mcp/`](mcp/) (Python MCP server — 43 tools · Dockerfile · automated tests · CI · MIT). Self-host from [`mcp/`](mcp/) or use the public hosted endpoint `mcp.tickdb.ai`.
+**Full source code in this repo**: [`SKILL/`](SKILL/) (AI Skill with API references) · [`mcp/`](mcp/) (Python MCP server — 47 tools · Dockerfile · automated tests · CI · MIT). Self-host from [`mcp/`](mcp/) or use the public hosted endpoint `mcp.tickdb.ai`.
 
 Pick the integration that fits you:
 
@@ -44,19 +44,19 @@ Pick the integration that fits you:
 | [Skill](#skill) | Chat-ready, zero config | One-line npx install, AI auto-fetches a trial key |
 | [MCP](#mcp) | AI coding clients / self-hosted | Self-host from [`mcp/`](mcp/), or use hosted OAuth / header access |
 | [CLI](#cli) | Terminal / scripts / AI agents | npm global install, query markets from your shell |
-| [REST API](#rest-api) | Application integration | Market, futures, and fundamentals HTTP APIs |
+| [REST API](#rest-api) | Application integration | Market, options, futures, and fundamentals HTTP APIs |
 | [WebSocket](#websocket) | Real-time streaming | Low-latency subscriptions for ticker / depth / trade |
 
 ---
 
 ## Key Features
 
-- Unified Access: One API for Forex, Precious Metals, Indices, US/HK/A-Share Stocks, China/Hong Kong Futures, and Crypto
+- Unified Access: One API for Forex, Precious Metals, Indices, US/HK/A-Share Stocks, US Options, Futures, and Crypto
 - Real-time Data: WebSocket streaming with ~10-50ms end-to-end latency
 - Financials and Fundamentals: REST APIs for US/HK/CN statements, PE valuations, revenue segments, shareholders, and company events
 - AI-Native: Official Skill / MCP / CLI integrations — AI agents and coding assistants ready out of the box
 - Developer-Friendly: RESTful API + WebSocket, structured JSON responses, complete docs and multi-language examples
-- Global Coverage: Stocks, forex, precious metals, indices, China/Hong Kong futures, and crypto; use the product directory for available symbols and counts
+- Global Coverage: Stocks, forex, precious metals, indices, US options, futures, and crypto; use the product directory for available symbols and counts
 - Free to Start: No credit card required, get an API key instantly
 
 ---
@@ -102,6 +102,7 @@ https://api.tickdb.ai
 #### API Key Subscriptions
 
 - `GET /v1/apikeys/subscriptions` — Query plans, status, and expiration for API Keys returned under the authenticated account
+- `GET /v1/connections/subscriptions` — Use the same key as the WebSocket connection to [list open connections and subscriptions](https://docs.tickdb.ai/en/rest/api_connection_subscriptions), including symbols or markets, channels, and status
 
 #### Supported Markets
 
@@ -113,23 +114,27 @@ https://api.tickdb.ai
 | Indices | `SPX` | Stock indices (e.g., S&P 500) |
 | HK Stocks | `700.HK` | Hong Kong Stock Exchange securities |
 | A-Shares | `600519.SH` | Shanghai / Shenzhen Exchange stocks |
+| US Options | `NVDA270104C00132000` | `market=US`, `type=options`. Find the underlying, then the full contract code. |
+| US Futures | `ESH7` | `market=US`, `type=futures`. Covers CME, CBOT, NYMEX, and COMEX. |
 | China Futures | `AP8888` | `type=futures`, `market=CN`; discover dated and continuous contracts in the directory |
 | HK Futures | `HSI8888` | `type=futures`, `market=HK`; discover dated and continuous contracts in the directory |
 | Cryptocurrency | `BTCUSDT` | Crypto asset trading pairs |
 
-Futures support quotes, K-lines, order books, and tick-by-tick trades; candles may include `open_interest`. Discover codes with `/v1/symbols/available?type=futures`. Dated contracts change by delivery month; `7777`, `8888`, and `9999` denote secondary-main, main, and weighted continuous series respectively. Continuous series are not deliverable contracts. The table illustrates code formats; data availability depends on the symbol and Key permissions.
+Futures support quotes, K-lines, order books, and tick-by-tick trades; candles may include `open_interest`. Discover codes with `/v1/symbols/available?type=futures`. Dated contracts change by delivery month. For Chinese futures, `7777`, `8888`, and `9999` denote secondary-main, main, and weighted continuous series respectively. Continuous series are not deliverable contracts. The table illustrates code formats; data availability depends on the symbol and Key permissions.
 
 <a id="market-api"></a>
 ### Core Market Data APIs
 
 #### General Market Data
 
-- `GET /v1/symbols/available` — Product directory, including China/Hong Kong futures
+- `GET /v1/symbols/available` — Product directory, including US option underlyings and US, Chinese, and Hong Kong futures contracts
 - `GET /v1/market/ticker` — Real-time snapshots for specified symbols
 - `GET /v1/market/kline` — Historical K-lines
-- `GET /v1/market/kline/latest` — Live K-lines for the current interval
+- `GET /v1/market/kline/latest` — Latest available candle, which may still be forming
 - `GET /v1/market/depth` — Bid/ask order-book depth
 - `GET /v1/market/trades` — Tick-by-tick trades
+
+US options and US futures support tickers, historical and latest candles, order books, and trades. Use full contract codes with `type=options` and `type=futures` respectively.
 
 #### Full-Market Snapshots
 
@@ -175,6 +180,16 @@ curl -H "X-API-Key: YOUR_API_KEY" \
      "https://api.tickdb.ai/v1/market/trades?symbol=AAPL.US&limit=20"
 ```
 
+Omit time parameters for recent trades. [Historical trades](https://docs.tickdb.ai/en/rest/api_trades) cover US options, US futures, and Chinese dated and main continuous futures contracts. Use either `date=YYYYMMDD` or both `start_time` and `end_time` (Unix milliseconds or RFC 3339).
+
+```bash
+curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/market/trades?symbol=SPY261222C00725000&type=options&date=20261222&limit=3"
+curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/market/trades?symbol=ESZ6&type=futures&start_time=1796394607000&end_time=1796394667000&limit=25"
+curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/market/trades?symbol=TL8888&type=futures&date=20261222&limit=20"
+```
+
+`date` means the trade date for US options, the session end date for US futures, and the trading day including its night session for Chinese futures. History is chronological. When results exceed `limit`, options retain the earliest trades and futures retain the latest.
+
 #### Query Available Symbols
 
 ```bash
@@ -182,11 +197,37 @@ curl -H "X-API-Key: YOUR_API_KEY" \
      "https://api.tickdb.ai/v1/symbols/available?market=HK&limit=10"
 ```
 
-Discover China and Hong Kong futures:
+Discover Chinese, Hong Kong, and US futures. Filter US futures by `exchange` and `category` and use the code from `data.products[].symbol` directly for quotes.
 
 ```bash
 curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/symbols/available?type=futures&market=CN&limit=10"
 curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/symbols/available?type=futures&market=HK&limit=10"
+curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/symbols/available?type=futures&market=US&exchange=CME&category=equity&limit=10"
+```
+
+#### US option contracts and snapshots
+
+- `GET /v1/market/options/contracts` — [Find contracts by underlying](https://docs.tickdb.ai/en/rest/api_options_contracts)
+- `GET /v1/market/options/snapshot` — [Get snapshots for one or more contracts](https://docs.tickdb.ai/en/rest/api_options_snapshot)
+- `GET /v1/market/options/snapshot/chain` — [Page through an option chain](https://docs.tickdb.ai/en/rest/api_options_chain)
+
+The product directory returns underlyings such as `NVDA`. Use `data.products[].symbol` from the contract directory for full codes. Replace expired examples with current contracts.
+
+```bash
+curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/symbols/available?market=US&type=options"
+curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/market/options/contracts?symbol=NVDA&contract_type=call&limit=10"
+curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/market/options/snapshot?symbols=NVDA270104C00132000"
+curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/market/options/snapshot?symbols=NVDA270104C00132000,SPY270219P00680000"
+```
+
+Use `symbols` for 1–50 codes, including duplicates. Match snapshots by `data[].details.symbol` and check the top-level `unavailable_symbols`.
+
+Omit `cursor` on the first page and read `data.results[]`. If `data.next_cursor` is nonempty, replace `NEXT_CURSOR` in the second request with that value. Keep the same filters and `limit`.
+
+```bash
+chain="https://api.tickdb.ai/v1/market/options/snapshot/chain?symbol=NVDA&contract_type=call&limit=25"
+curl -H "X-API-Key: YOUR_API_KEY" "$chain"
+curl -G -H "X-API-Key: YOUR_API_KEY" --data-urlencode "cursor=NEXT_CURSOR" "$chain"
 ```
 
 <a id="fundamentals-api"></a>
@@ -282,6 +323,8 @@ Low-latency (10-50ms) streaming, ideal for real-time dashboards, quantitative st
 - [`depth`](https://docs.tickdb.ai/en/websocket/depth) — Order-book updates
 - [`trade`](https://docs.tickdb.ai/en/websocket/trade) — Real-time tick-by-tick trades
 
+US options and US futures support all three channels. Put unexpired full contract codes in `data.symbols` and send separate requests with `data.type` set to `options` or `futures`. Depth covers one level per side at most. Read trades from `data.trades[]`. Check `data.failed_symbols` in the receipt and confirm delivery with a market message for the requested symbol and channel.
+
 ### Full-Market Subscriptions
 
 - [`CN_Stock`](https://docs.tickdb.ai/en/websocket/ticker_cn_stock) — Full-market A-share data
@@ -293,7 +336,7 @@ Low-latency (10-50ms) streaming, ideal for real-time dashboards, quantitative st
 - [`ping / pong`](https://docs.tickdb.ai/en/websocket/ping) — Connection heartbeat checks
 - [`unsubscribe`](https://docs.tickdb.ai/en/websocket/ticker) — Cancel subscriptions
 
-Full-market subscriptions require `permessage-deflate` negotiation when connecting. See the [official connection guide](https://docs.tickdb.ai/en/websocket/websocket_quickstart) for message formats, heartbeats, reconnection, and subscription recovery.
+Full-market subscriptions require the corresponding market plan and `permessage-deflate` negotiation when connecting. See the [official connection guide](https://docs.tickdb.ai/en/websocket/websocket_quickstart) for message formats, heartbeats, reconnection, and subscription recovery.
 
 #### Multi-Market Subscriptions and Compression (Node.js)
 
@@ -400,22 +443,24 @@ Install and the AI automatically gets a trial key — query the 62 listed symbol
 npx clawhub@latest install tickdb-market-data
 ```
 
-Or copy the complete [`SKILL/` directory](SKILL/) into your client's skills directory as `tickdb-market-data`, keeping both `SKILL.md` and `references/`. The Skill supports market data, adjusted K-lines, futures, fundamentals, and API Key plan and expiry queries; availability depends on your Key's permissions.
+Or copy the complete [`SKILL/` directory](SKILL/) into your client's skills directory as `tickdb-market-data`, keeping both `SKILL.md` and `references/`. Skill v1.1.2 in this repository supports 47 HTTP GET endpoints, including market data, adjusted K-lines, and fundamentals. Use your own API Key with the required permissions to query US options, futures, historical trades, API Key plans and expiry dates, or subscriptions on active connections.
 
 <a id="mcp"></a>
 ### MCP — Permanent Integration
 
-The MCP server and Skill in this repository cover 43 REST endpoints, excluding the three full-market snapshots and all WebSocket capabilities.
+Hosted MCP and the v0.2.5 source support 47 HTTP GET endpoints, excluding the three full-market stock snapshots. [PyPI](https://pypi.org/project/tickdb-mcp/) v0.2.4 supports 43 endpoints, excluding the three dedicated US options queries and the query for subscriptions on active connections. Connect directly to [WebSocket](#websocket) for streaming.
 
-One-time setup gives AI assistants access to **43 MCP tools: 13 market data tools, 29 company financials and fundamentals tools, and 1 API Key subscription tool**.
+One-time setup gives AI assistants access to **47 MCP tools: 13 market data tools, 29 company financials and fundamentals tools, 3 US options tools, and 2 account and connection tools**.
 
 | Capability | What users can query |
 |------------|----------------------|
 | Markets and stocks (13 tools) | Quotes, adjusted K-lines, adjustment factors, order books, tick-by-tick trades, capital flow, and futures symbols |
+| US options (3 tools) | Contracts (`get_option_contracts`), snapshots (`get_option_snapshots`), and chains (`get_option_chain`) |
 | Company financials and fundamentals (29 tools) | Profiles, statements, PE valuations, industries, shareholders, dividends/buybacks, news, and classified event calendars |
-| API Key subscriptions (1 tool) | Plans, status, expiry, and remaining time returned for the account authenticated by the current Key |
+| API Key subscriptions (1 tool) | `get_api_key_subscriptions` — Plans, status, expiry, and remaining time returned for the account authenticated by the current Key |
+| Open connections (1 tool) | `get_connection_subscriptions` lists the current key’s connections and subscriptions without opening a stream or subscribing |
 
-Market data covers forex, precious metals, indices, US stocks, HK stocks, A-shares, China/Hong Kong futures, and crypto. Company financials and fundamentals cover US/HK/CN stocks; availability depends on the symbol, disclosure period, and plan permissions.
+Market data covers forex, precious metals, indices, US stocks, HK stocks, A-shares, US options, US/China/Hong Kong futures, and crypto. Company financials and fundamentals cover US/HK/CN stocks; availability depends on the symbol, disclosure period, and plan permissions.
 
 **Self-hosting:** Use the Python source or Dockerfile in [`mcp/`](mcp/); see the deployment guide below. Web OAuth is disabled by default and can be enabled following the configuration guide.
 
@@ -456,7 +501,7 @@ See the client setup guide below for individual client settings and Claude Deskt
 
 **The MCP server is open source**, located in the [`mcp/`](mcp/) directory of this repo.
 
-**mcp/ at a glance**: v0.2.4 · 43 MCP tools · Python 3.11+ · Docker-ready · automated tests · MIT license · CI-validated
+**mcp/ at a glance**: v0.2.5 · 47 MCP tools · Python 3.11+ · Docker-ready · automated tests · MIT license · CI-validated
 
 | Document | Link |
 |----------|------|
@@ -474,6 +519,8 @@ npm install -g tickdb
 tickdb config set-key YOUR_API_KEY
 tickdb ticker BTCUSDT,XAUUSD
 ```
+
+CLI v0.2.2 supports the same 47 HTTP GET endpoints as MCP v0.2.5. Use `tickdb options contracts NVDA` for contracts, `tickdb connections subscriptions` for open subscriptions, and `tickdb apikeys subscriptions` for plans and expiry.
 
 See [AI access on our website](https://tickdb.ai/ai-tools).
 

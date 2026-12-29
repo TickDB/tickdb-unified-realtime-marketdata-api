@@ -16,6 +16,11 @@ from tickdb_mcp.server import create_mcp
 @pytest.mark.parametrize("request_key", ["request-key", None])
 @pytest.mark.parametrize("tool,path,arguments,data", [
     ("get_ticker", "/v1/market/ticker", {"symbols": "AAPL.US"}, [{"symbol": "AAPL.US"}]),
+    ("get_connection_subscriptions", "/v1/connections/subscriptions", {}, {
+        "api_key_id": "test-id", "connection_count": 0, "subscription_count": 0, "connections": [],
+    }),
+    ("get_option_snapshots", "/v1/market/options/snapshot", {"symbols": "NVDA270104C00132000"},
+     [{"details": {"symbol": "NVDA270104C00132000"}}]),
     ("get_api_key_subscriptions", "/v1/apikeys/subscriptions", {}, {"total": 0, "api_keys": []}),
 ])
 async def test_http_initialize_discover_and_call_with_key_resolution(
@@ -69,7 +74,7 @@ async def test_http_initialize_discover_and_call_with_key_resolution(
                 assert "serverInfo" in initialized["result"]
                 listed = await rpc({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
                 names = {tool["name"] for tool in listed["result"]["tools"]}
-                assert len(names) == 43
+                assert len(names) == 47
                 assert not any(name.endswith("_stock_tickers") for name in names)
                 called = await rpc({
                     "jsonrpc": "2.0", "id": 3, "method": "tools/call",

@@ -6,13 +6,13 @@ body:
   - type: markdown
     attributes:
       value: |
-        如果你在使用 TickDB API 时遇到问题，可以在这里提问。
+        请注明使用的接口或工具及版本。提交前请从代码、日志和截图中删除 API Key、访问令牌和连接标识。
 
   - type: input
     id: api
     attributes:
       label: API 接口
-      placeholder: /api/v1/...
+      placeholder: GET /v1/market/options/snapshot
 
   - type: textarea
     id: question

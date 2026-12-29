@@ -1,4 +1,4 @@
-"""HTTP regressions for the error and compression contract in the 2026-09-21 docs."""
+"""Regression tests for HTTP errors and response compression."""
 
 import gzip
 import json
@@ -94,7 +94,7 @@ async def test_http_failure_cannot_be_hidden_by_success_code():
 
 
 DOCUMENTED_CODES = json.loads(
-    (Path(__file__).parent / "fixtures/api_contract_v021.json").read_text()
+    (Path(__file__).parent / "fixtures/api_contract_v025.json").read_text(encoding="utf-8")
 )["error_codes"]
 
 

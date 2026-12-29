@@ -2,6 +2,12 @@
 
 **Language:** [简体中文](../../CHANGELOG.md) · [繁體中文](../tw/CHANGELOG.md) · **English**
 
+## v0.2.5 — 2026-12-29
+
+- Added US option contract discovery, single or batch snapshots, option chains, and WebSocket connection inspection. The service now provides 47 HTTP query tools.
+- Extended market queries to US options and US futures. Filter US futures by exchange and category, and query historical trades for US options and US or mainland Chinese futures.
+- Refresh the client’s tools after upgrading. PyPI packages are released separately.
+
 ## v0.2.4 — 2026-11-06
 
 - Bind HTTP to local `127.0.0.1:8000` by default; containers explicitly bind internally to `0.0.0.0` while publishing the host port locally.

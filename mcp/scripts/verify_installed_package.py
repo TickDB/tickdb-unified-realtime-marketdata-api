@@ -107,7 +107,7 @@ async def verify_http(settings, client, create_http_app, temporary):
     ):
         async with connection() as http:
             assert "serverInfo" in payload(await http.post("/mcp", json=INIT))["result"]
-            assert len(payload(await http.post("/mcp", json=LIST))["result"]["tools"]) == 43
+            assert len(payload(await http.post("/mcp", json=LIST))["result"]["tools"]) == 47
             result = payload(await http.post("/mcp", json=CALL))["result"]
             assert result["isError"] and "No TickDB API key provided" in result["content"][0]["text"]
             assert not upstream_keys
@@ -184,7 +184,7 @@ def verify_console(temporary, shared_key):
                     assert initialized.status_code == 401, initialized.text
                 else:
                     assert "serverInfo" in payload(initialized)["result"]
-                    assert len(payload(http.post(endpoint, json=LIST))["result"]["tools"]) == 43
+                    assert len(payload(http.post(endpoint, json=LIST))["result"]["tools"]) == 47
         finally:
             if process.poll() is None:
                 if os.name == "nt":
@@ -220,7 +220,7 @@ def main():
             temporary = Path(directory)
             # Neither application nor SDK may read the checkout's .env.
             import main as entry
-            from tickdb_mcp import client
+            from tickdb_mcp import __version__, client
             from tickdb_mcp.config import settings
             from tickdb_mcp.http import create_http_app
 
@@ -230,6 +230,7 @@ def main():
             assert Path(client.__file__).resolve().is_relative_to(installed_root), client.__file__
             console = next(e for e in distribution("tickdb-mcp").entry_points if e.name == "tickdb-mcp")
             assert console.value == "main:main" and console.load() is entry.main
+            assert version("tickdb-mcp") == __version__
             assert (settings.mcp_host, settings.mcp_port, settings.mcp_transport) == ("127.0.0.1", 8000, "streamable-http")
             assert not settings.tickdb_api_key and not settings.mcp_access_token
             with patch.object(entry, "setup_logging"), patch.object(entry.uvicorn, "run") as run:

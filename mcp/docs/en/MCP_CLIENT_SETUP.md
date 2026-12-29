@@ -2,7 +2,7 @@
 
 **Other languages:** [简体中文](../../MCP_CLIENT_SETUP.md) · [繁體中文](../tw/MCP_CLIENT_SETUP.md)
 
-v0.2.4 exposes 43 tools: 13 market tools, 29 company fundamentals and event tools, and 1 API key subscription tool. Supported assets include forex, precious metals, indices, US/HK/CN stocks, Chinese and Hong Kong futures, and crypto. Availability depends on the market, disclosure dates, and your subscription.
+The hosted service and this source tree are **v0.2.5**. The v0.2.4 package on [PyPI](https://pypi.org/project/tickdb-mcp/) provides 43 tools. To use all 47 tools below, connect to the hosted service or [install from source](DEPLOYMENT.md).
 
 ## Choose a connection
 
@@ -162,11 +162,12 @@ Replace Python and `main.py` with actual absolute paths. Use the project virtual
 | HK stocks | `700.HK`, `9988.HK` |
 | A-shares | `600519.SH`, `000858.SZ` |
 | Indices | `SPX`, `NDX`, `VIX` |
-| CN / HK futures | Discover current codes with `get_available_symbols(type="futures", market="CN"/"HK")` |
+| US options | Use `get_available_symbols(type="options", market="US")` to find underlyings such as `NVDA`. Find full codes with `get_option_contracts`. |
+| Futures | Call `get_available_symbols(type="futures", market="US")` for US contracts. Use `market="CN"` for mainland China or `market="HK"` for Hong Kong. |
 
 Use `get_available_symbols` when unsure. Company fundamentals tools also accept bare stock codes such as `AAPL`, `700`, or `600519`; add `type=stock` when ambiguous.
 
-## Available tools (43)
+## Available tools (47)
 
 ### Market tools (13)
 
@@ -176,8 +177,8 @@ Use `get_available_symbols` when unsure. Company fundamentals tools also accept 
 | `get_kline` | Historical OHLCV candles, with stock adjustment |
 | `get_kline_latest` | Latest candles, which may be incomplete |
 | `get_order_book` | Order book depth |
-| `get_recent_trades` | Recent tick-by-tick trades |
-| `get_available_symbols` | Symbol discovery and pagination |
+| `get_recent_trades` | Recent trades or historical trades by date or time range |
+| `get_available_symbols` | Discover symbols, US option underlyings, and futures contracts with pagination |
 | `get_ex_factors` | Forward/backward stock adjustment factors |
 | `get_stock_info` | Basic stock information |
 | `get_intraday` | Today's intraday data |
@@ -185,6 +186,14 @@ Use `get_available_symbols` when unsure. Company fundamentals tools also accept 
 | `get_trade_days` | Trading calendar |
 | `get_market_metrics` | Market cap, valuation, and market metrics |
 | `get_capital_flow` | Capital flows by order size |
+
+### US Options Tools (3)
+
+| Tool | Usage |
+|---|---|
+| `get_option_contracts` | Find contracts by underlying. Page with `offset`. Set `expired=true` for expired contracts. |
+| `get_option_snapshots` | Get quotes, trades, Greeks, implied volatility, and open interest for 1–50 full contract codes. |
+| `get_option_chain` | Compare snapshots for one underlying. Page with `cursor`, requesting 1–250 results at a time. |
 
 ### Company fundamentals and event tools (29)
 
@@ -199,15 +208,17 @@ Use `get_available_symbols` when unsure. Company fundamentals tools also accept 
 | News and market status | `get_company_news`, `get_news_detail`, `get_market_status` |
 | Event calendars | `get_report_calendar`, `get_dividend_calendar`, `get_split_calendar`, `get_ipo_calendar`, `get_other_calendar` |
 
-### API key subscription tool (1)
+### Account and Connection Tools (2)
 
-Call `get_api_key_subscriptions` with `{}` to query the current key's subscriptions, status, expiration, and remaining seconds. No website login is required.
+`get_api_key_subscriptions()` calls `GET /v1/apikeys/subscriptions` for the plans, status, and expiration of the account’s keys. Both tools take empty arguments `{}`.
+
+`get_connection_subscriptions()` calls `GET /v1/connections/subscriptions` to inspect live WebSocket connections for the current Key. Read channels and registration status in `data.connections[].subscriptions[]`. Registration does not confirm delivery. MCP never opens a WebSocket or subscribes to streams.
 
 ## Query Conventions
 
 - Supported candle intervals are `1m 3m 5m 15m 30m 1h 2h 4h 1d 1w 1M`; follow the tool's parameter schema.
 - Historical and latest stock candles accept `adjust=none/forward/backward`. The last historical candle may still be forming.
-- Order books and tick-by-tick trades cover US/HK/CN stocks, CN/HK futures, and crypto.
+- Order books and recent trades cover US/HK/CN stocks, US options, US/CN/HK futures, and crypto. Historical trades cover US options, US futures, and mainland Chinese delivery month and main continuous futures contracts.
 - `get_trading_sessions` returns session schedules; use `get_market_status` to ask whether a market is currently open.
 - For financial statements, `n` counts periods. Valuation history uses `from_date` / `to_date` for date filters.
 - Financial calendars cover reports, dividends, splits, IPOs, and other events; the other-events calendar requires `category`. Dividends, fund holdings, and calendars use top-level `page.next_cursor`; retain filters when paginating.
@@ -218,6 +229,8 @@ Call `get_api_key_subscriptions` with `{}` to query the current key's subscripti
 - Compare Apple's revenue and net income over the last five years.
 - Get Tencent's forward-adjusted daily candles.
 - Check my API key subscription status and expiration.
+- Compare bid, ask, and implied volatility for the first ten unexpired NVDA calls.
+- List the WebSocket connections for my key and the subscription status on each connection.
 
 ## Troubleshooting
 

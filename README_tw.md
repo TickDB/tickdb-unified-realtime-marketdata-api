@@ -2,9 +2,9 @@
 
 <img src="assets/logo.svg" alt="TickDB Logo" width="320">
 
-# TickDB — Unified Real-time Market Data API for Forex, Stocks, Futures, Crypto
+# TickDB — Unified Real-Time Market Data API
 
-*One connection for Forex, Precious Metals, Indices, US Stocks, HK Stocks, A-Shares, China/Hong Kong Futures, and Crypto*
+*One connection for Forex, Precious Metals, Indices, US Stocks, HK Stocks, A-Shares, US Options, Futures, and Crypto*
 
 *開源工具集 · 完整 API 文件 + AI Skill + MCP 服務端實作*
 
@@ -24,7 +24,7 @@
 
 TickDB 是面向開發者、AI 代理和多市場金融應用的 **AI 原生即時行情資料 API**（AI-native real-time market data API）。
 
-通過 **一次接入（one connection）**，無縫存取外匯（Forex）、貴金屬（Precious Metals）、指數（Indices）、美股（US Stocks / NASDAQ / NYSE）、港股（HK Stocks）、A 股（A-Shares）、中國及香港期貨（China/Hong Kong Futures）、加密貨幣（Cryptocurrency）等多個金融市場的即時與歷史行情資料。
+通過 **一次接入（one connection）**，無縫存取外匯（Forex）、貴金屬（Precious Metals）、指數（Indices）、美股（US Stocks / NASDAQ / NYSE）、港股（HK Stocks）、A 股（A-Shares）、美股期權（US Options）、期貨（Futures）、加密貨幣（Cryptocurrency）等多個金融市場的即時與歷史行情資料。
 
 TickDB 專為需要**可靠、低延遲、可長期依賴**行情資料的開發者構建，幫助你**避免管理多個資料源、協定和供應商的複雜性**，專注於業務和策略本身。
 
@@ -35,7 +35,7 @@ TickDB 專為需要**可靠、低延遲、可長期依賴**行情資料的開發
 
 ## 快速接入
 
-**本倉庫提供完整原始碼**：[`SKILL/`](SKILL/)（AI Skill，含介面參考）· [`mcp/`](mcp/)（Python MCP 服務端，43 工具 · Dockerfile · 自動化測試 · CI · MIT）。可基於 [`mcp/`](mcp/) 自部署，也可使用公開託管端點 `mcp.tickdb.ai`。
+**本倉庫提供完整原始碼**：[`SKILL/`](SKILL/)（AI Skill，含介面參考）· [`mcp/`](mcp/)（Python MCP 服務端，47 工具 · Dockerfile · 自動化測試 · CI · MIT）。可基於 [`mcp/`](mcp/) 自部署，也可使用公開託管端點 `mcp.tickdb.ai`。
 
 選一種適合你的接入方式：
 
@@ -44,19 +44,19 @@ TickDB 專為需要**可靠、低延遲、可長期依賴**行情資料的開發
 | [Skill](#skill) | AI 對話即用，零配置 | npx 一鍵安裝，AI 自動取得試用 Key |
 | [MCP](#mcp) | AI 編碼客戶端 / 自部署開源 | 基於 [`mcp/`](mcp/) 自部署，或使用託管 OAuth / 請求標頭接入 |
 | [CLI](#cli) | 終端 / 腳本 / AI Agent | npm 全域安裝，命令列直查行情 |
-| [REST API](#rest-api) | 應用整合 | 行情、期貨與財務基本面 HTTP API |
+| [REST API](#rest-api) | 應用整合 | 行情、期權、期貨與財務基本面 HTTP API |
 | [WebSocket](#websocket) | 即時串流資料 | 低延遲訂閱 ticker / depth / trade |
 
 ---
 
 ## 核心特性
 
-- 統一接入：一套 API 覆蓋外匯、貴金屬、指數、美股、港股、A 股、中國及香港期貨、加密貨幣
+- 統一接入：一套 API 覆蓋外匯、貴金屬、指數、美股、港股、A 股、美股期權、期貨、加密貨幣
 - 即時資料：基於 WebSocket 的串流推送，端到端延遲約 10-50ms
 - 公司財務與基本面：REST API 提供美股、港股、A 股財報、PE 估值、營收組成、股東與公司事件查詢
 - AI 原生：官方提供 Skill / MCP / CLI 三檔 AI 接入，AI Agent 與編碼助理開箱即用
 - 開發者友好：RESTful API + WebSocket，結構化 JSON 回應，完整文件與多語言範例
-- 全球覆蓋：涵蓋股票、外匯、貴金屬、指數、中國及香港期貨與加密貨幣；品種及數量以產品目錄回傳為準
+- 全球覆蓋：涵蓋股票、外匯、貴金屬、指數、美股期權、期貨與加密貨幣；品種及數量以產品目錄回傳為準
 - 免費開始：無需信用卡，立即取得 API 金鑰
 
 ---
@@ -102,6 +102,7 @@ https://api.tickdb.ai
 #### API Key 訂閱查詢
 
 - `GET /v1/apikeys/subscriptions` — 查詢目前驗證帳戶下 API Key 的方案、狀態與到期情況
+- `GET /v1/connections/subscriptions` — 用建立連線時的同一把 Key [查詢線上 WebSocket 連線與訂閱](https://docs.tickdb.ai/zh-Hant/rest/api_connection_subscriptions)，包括標的或市場、頻道與狀態
 
 #### 支援的市場
 
@@ -113,23 +114,27 @@ https://api.tickdb.ai
 | 指數（Indices） | `SPX` | 股票指數（如標準普爾 500） |
 | 港股（HK Stocks） | `700.HK` | 港交所上市證券 |
 | A 股（A-Shares） | `600519.SH` | 上海 / 深圳交易所股票 |
+| 美股期權（US Options） | `NVDA270104C00132000` | `market=US`、`type=options`，先查標的，再查完整合約代碼 |
+| 美國期貨（US Futures） | `ESH7` | `market=US`、`type=futures`，涵蓋 CME、CBOT、NYMEX 和 COMEX |
 | 中國期貨（China Futures） | `AP8888` | `type=futures`、`market=CN`；具體合約及連續合約以目錄為準 |
 | 香港期貨（HK Futures） | `HSI8888` | `type=futures`、`market=HK`；具體合約及連續合約以目錄為準 |
 | 加密貨幣（Cryptocurrency） | `BTCUSDT` | 加密資產交易對 |
 
-期貨支援即時行情、K 線、買賣盤與逐筆成交查詢；K 線可回傳持倉量 `open_interest`。代碼須從 `/v1/symbols/available?type=futures` 查詢，一般合約隨交割月變化；`7777`、`8888`、`9999` 分別表示次主力、主力和加權連續，連續合約不代表實際可交割合約。上表僅展示代碼格式，資料可用性取決於品種與 Key 權限。
+期貨支援即時行情、K 線、買賣盤與逐筆成交查詢；K 線可回傳持倉量 `open_interest`。代碼須從 `/v1/symbols/available?type=futures` 查詢，一般合約隨交割月變化。中國期貨的 `7777`、`8888`、`9999` 分別表示次主力、主力和加權連續，連續合約不代表實際可交割合約。上表僅展示代碼格式，資料可用性取決於品種與 Key 權限。
 
 <a id="market-api"></a>
 ### 行情核心 API
 
 #### 通用行情
 
-- `GET /v1/symbols/available` — 產品目錄，含中國及香港期貨
+- `GET /v1/symbols/available` — 產品目錄，含美股期權標的及美國、中國和香港期貨合約
 - `GET /v1/market/ticker` — 指定品種的即時行情快照
 - `GET /v1/market/kline` — 歷史 K 線
-- `GET /v1/market/kline/latest` — 目前週期的即時 K 線
+- `GET /v1/market/kline/latest` — 最新一根 K 線，可能尚未收盤
 - `GET /v1/market/depth` — 買賣盤深度
 - `GET /v1/market/trades` — 逐筆成交（Tick-by-Tick Trades）
+
+美股期權和美國期貨均可查詢行情快照、歷史及最新 K 線、盤口和逐筆成交。使用完整合約代碼，分別傳入 `type=options` 和 `type=futures`。
 
 #### 全量行情快照
 
@@ -175,6 +180,16 @@ curl -H "X-API-Key: YOUR_API_KEY" \
      "https://api.tickdb.ai/v1/market/trades?symbol=AAPL.US&limit=20"
 ```
 
+省略時間參數查詢最近成交。[歷史逐筆](https://docs.tickdb.ai/zh-Hant/rest/api_trades)支援美股期權、美國期貨和中國期貨的月份合約及主力連續合約。傳入 `date=YYYYMMDD`，或同時傳入 `start_time`、`end_time`（Unix 毫秒或 RFC 3339），兩種方式互斥。
+
+```bash
+curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/market/trades?symbol=SPY261222C00725000&type=options&date=20261222&limit=3"
+curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/market/trades?symbol=ESZ6&type=futures&start_time=1796394607000&end_time=1796394667000&limit=25"
+curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/market/trades?symbol=TL8888&type=futures&date=20261222&limit=20"
+```
+
+`date` 對美股期權指成交日，對美國期貨指交易時段結束日，對中國期貨指含所屬夜盤的交易日。歷史成交按時間升冪傳回，超過 `limit` 時期權取最早的成交，期貨取最近的成交。
+
 #### 查詢可用交易品種
 
 ```bash
@@ -182,11 +197,37 @@ curl -H "X-API-Key: YOUR_API_KEY" \
      "https://api.tickdb.ai/v1/symbols/available?market=HK&limit=10"
 ```
 
-查詢中國及香港期貨目錄：
+查詢中國、香港和美國期貨目錄。美國期貨可按交易所 `exchange` 和類別 `category` 篩選，查詢行情時直接使用 `data.products[].symbol` 傳回的代碼。
 
 ```bash
 curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/symbols/available?type=futures&market=CN&limit=10"
 curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/symbols/available?type=futures&market=HK&limit=10"
+curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/symbols/available?type=futures&market=US&exchange=CME&category=equity&limit=10"
+```
+
+#### 美股期權合約與快照
+
+- `GET /v1/market/options/contracts` — [按標的查合約目錄](https://docs.tickdb.ai/zh-Hant/rest/api_options_contracts)
+- `GET /v1/market/options/snapshot` — [查詢單份或批次快照](https://docs.tickdb.ai/zh-Hant/rest/api_options_snapshot)
+- `GET /v1/market/options/snapshot/chain` — [按標的分頁查詢期權鏈](https://docs.tickdb.ai/zh-Hant/rest/api_options_chain)
+
+產品目錄傳回標的代碼（如 `NVDA`），合約目錄的 `data.products[].symbol` 傳回完整合約代碼。範例合約到期後，請改用目錄中的未到期合約。
+
+```bash
+curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/symbols/available?market=US&type=options"
+curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/market/options/contracts?symbol=NVDA&contract_type=call&limit=10"
+curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/market/options/snapshot?symbols=NVDA270104C00132000"
+curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/market/options/snapshot?symbols=NVDA270104C00132000,SPY270219P00680000"
+```
+
+單份和批次快照都用 `symbols`，每次 1–50 個代碼，重複項計入上限。按 `data[].details.symbol` 比對快照，並檢查最外層的 `unavailable_symbols`。
+
+期權鏈首頁省略 `cursor`，從 `data.results[]` 讀取快照。僅當 `data.next_cursor` 非空時，才用它取代第二個請求中的 `NEXT_CURSOR`，保持篩選條件和 `limit` 不變。
+
+```bash
+chain="https://api.tickdb.ai/v1/market/options/snapshot/chain?symbol=NVDA&contract_type=call&limit=25"
+curl -H "X-API-Key: YOUR_API_KEY" "$chain"
+curl -G -H "X-API-Key: YOUR_API_KEY" --data-urlencode "cursor=NEXT_CURSOR" "$chain"
 ```
 
 <a id="fundamentals-api"></a>
@@ -282,6 +323,8 @@ curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/fundamentals/calenda
 - [`depth`](https://docs.tickdb.ai/zh-Hant/websocket/depth) — 買賣盤更新
 - [`trade`](https://docs.tickdb.ai/zh-Hant/websocket/trade) — 逐筆成交即時推送
 
+美股期權和美國期貨均支援上述三個頻道。將未到期的完整合約代碼填入 `data.symbols`，分別用 `data.type=options` 和 `data.type=futures` 訂閱。盤口每側最多一檔，逐筆成交從 `data.trades[]` 讀取。訂閱回執需檢查 `data.failed_symbols`，收到對應代碼和頻道的行情訊息才能確認推送。
+
 ### 全量行情訂閱
 
 - [`CN_Stock`](https://docs.tickdb.ai/zh-Hant/websocket/ticker_cn_stock) — A 股全量行情
@@ -293,7 +336,7 @@ curl -H "X-API-Key: YOUR_API_KEY" "https://api.tickdb.ai/v1/fundamentals/calenda
 - [`ping / pong`](https://docs.tickdb.ai/zh-Hant/websocket/ping) — 連線心跳檢測
 - [`unsubscribe`](https://docs.tickdb.ai/zh-Hant/websocket/ticker) — 取消訂閱
 
-全量行情需在連線時協商 `permessage-deflate`；訊息格式、心跳、斷線重連與恢復訂閱見[官方連線指南](https://docs.tickdb.ai/zh-Hant/websocket/websocket_quickstart)。
+全量行情需開通對應市場的全量方案，並在連線時協商 `permessage-deflate`；訊息格式、心跳、斷線重連與恢復訂閱見[官方連線指南](https://docs.tickdb.ai/zh-Hant/websocket/websocket_quickstart)。
 
 #### 多市場訂閱與壓縮（Node.js）
 
@@ -400,22 +443,24 @@ TickDB 是 **AI-native** 行情資料 API，提供三檔原生接入方式，覆
 npx clawhub@latest install tickdb-market-data
 ```
 
-或將本倉庫完整的 [`SKILL/` 目錄](SKILL/)複製到用戶端的 Skill 目錄，並命名為 `tickdb-market-data`，保留 `SKILL.md` 和 `references/`。支援行情、復權 K 線、期貨、財務基本面及 API Key 套餐與到期查詢；實際可用範圍取決於 Key 權限。
+或將本倉庫完整的 [`SKILL/` 目錄](SKILL/)複製到用戶端的 Skill 目錄，並命名為 `tickdb-market-data`，保留 `SKILL.md` 和 `references/`。本倉庫的 Skill v1.1.2 支援 47 個 HTTP GET 介面，涵蓋行情、復權 K 線和財務基本面等。查詢美股期權、期貨、歷史逐筆、API Key 方案與到期時間或線上連線的訂閱狀態，需使用具備相應權限的正式 Key。
 
 <a id="mcp"></a>
 ### MCP — 永久整合
 
-本倉庫 MCP 與 Skill 涵蓋 43 個 REST 端點，不包含上述三市場全量行情與 WebSocket 能力。
+託管 MCP 和本倉庫原始碼 v0.2.5 支援 47 個 HTTP GET 介面，不含上述三市場全量快照。[PyPI 版](https://pypi.org/project/tickdb-mcp/) v0.2.4 支援 43 個介面，不含三個美股期權專用查詢和線上連線訂閱查詢。即時推送請直接接入 [WebSocket](#websocket)。
 
-一次設定，讓 AI 助理透過 MCP 服務使用 **43 個工具：13 個行情工具、29 個公司財務與基本面工具、1 個 API Key 訂閱查詢工具**。
+一次設定，讓 AI 助理透過 MCP 服務使用 **47 個工具：13 個行情工具、29 個公司財務與基本面工具、3 個美股期權工具、2 個帳戶與連線查詢工具**。
 
 | 能力 | 使用者可查詢的內容 |
 |------|--------------------|
 | 行情與股票（13 工具） | 即時報價、復權 K 線、復權因子、買賣盤、逐筆成交、資金流向與期貨品種 |
+| 美股期權（3 工具） | 合約目錄 `get_option_contracts`、快照 `get_option_snapshots`、期權鏈 `get_option_chain` |
 | 公司財務與基本面（29 工具） | 公司資料、財報、PE 估值、產業、股東持股、股利回購、新聞與分類財經日曆 |
-| API Key 訂閱（1 工具） | 目前 Key 所屬帳戶回傳的方案、狀態、到期時間與剩餘時長 |
+| API Key 訂閱（1 工具） | `get_api_key_subscriptions` 查詢帳戶下各 Key 的方案、狀態、到期時間與剩餘時長 |
+| 線上連線訂閱（1 工具） | `get_connection_subscriptions` 唯讀查詢目前 Key 的連線及訂閱狀態，不會建立連線或發起訂閱 |
 
-行情涵蓋外匯、貴金屬、指數、美股、港股、A 股、中港期貨和加密貨幣；公司財務與基本面涵蓋美股、港股和 A 股，具體可用性取決於品種、披露時間及方案權限。
+行情涵蓋外匯、貴金屬、指數、美股、港股、A 股、美股期權、美國及中港期貨和加密貨幣；公司財務與基本面涵蓋美股、港股和 A 股，具體可用性取決於品種、披露時間及方案權限。
 
 **自部署：** 使用 [`mcp/`](mcp/) 中的 Python 原始碼或 Dockerfile，參見下方部署指南。網頁 OAuth 預設關閉，按指南設定後可啟用。
 
@@ -456,7 +501,7 @@ python main.py
 
 **MCP 服務端已開源**，代碼位於本倉庫 [`mcp/`](mcp/) 目錄。
 
-**mcp/ 概覽**：v0.2.4 · 43 個 MCP 工具 · Python 3.11+ · Docker 就緒 · 自動化測試 · MIT 授權條款 · CI 持續驗證
+**mcp/ 概覽**：v0.2.5 · 47 個 MCP 工具 · Python 3.11+ · Docker 就緒 · 自動化測試 · MIT 授權條款 · CI 持續驗證
 
 | 文件 | 連結 |
 |------|------|
@@ -474,6 +519,8 @@ npm install -g tickdb
 tickdb config set-key YOUR_API_KEY
 tickdb ticker BTCUSDT,XAUUSD
 ```
+
+CLI v0.2.2 支援與 MCP v0.2.5 相同的 47 個 HTTP GET。用 `tickdb options contracts NVDA` 查合約，用 `tickdb connections subscriptions` 查線上訂閱，用 `tickdb apikeys subscriptions` 查方案和到期時間。
 
 詳見 [官網 AI 接入頁面](https://tickdb.ai/ai-tools)。
 

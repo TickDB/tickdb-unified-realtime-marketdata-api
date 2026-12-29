@@ -1,9 +1,9 @@
 ---
 name: tickdb-market-data
-version: 1.1.1
+version: 1.1.2
 description: >
-  TickDB 统一金融数据 API。覆盖外汇、贵金属、指数、美股、港股、A股、中国及香港期货、加密货币，提供实时行情、复权K线、订单簿、资金流向、财务报表、估值、股东和公司事件及 API Key 套餐与到期情况等查询。
-  当用户提及价格、行情、K线、复权、期货、买卖盘、市值、市盈率、资金流向、财报、营收、利润、现金流、资产负债、分红、回购、股东、高管、行业对比、财经日历，或查询 API Key 套餐、状态、到期时间时触发。
+  TickDB 统一金融数据 API。覆盖外汇、贵金属、指数、美股、港股、A股、美股期权、美国期货、中国及香港期货、加密货币，提供实时行情、复权K线、订单簿、资金流向、财务报表、估值、股东和公司事件及 API Key 套餐与到期情况等查询。
+  当用户提及价格、行情、K线、复权、期权链、期权快照、Greeks、期货、历史逐笔、买卖盘、市值、市盈率、资金流向、财报、营收、利润、现金流、资产负债、分红、回购、股东、高管、行业对比、财经日历，或查询 API Key 套餐、状态、到期时间、在线连接和订阅情况时触发。
 ---
 
 # TickDB Market Data API
@@ -30,7 +30,7 @@ API Key 不做任何持久化存储，每次查询实时获取，用完即弃。
 用户请求金融数据
     │
     ├─ 用户是否在本轮对话中提供过正式 Key？
-    │   ├─ 是 → 使用用户提供的 Key 调用 API（不受试用产品列表限制，仍受 endpoint、市场权限和上游覆盖限制）
+    │   ├─ 是 → 使用用户提供的 Key 调用 API（不受试用产品列表限制，仍受 endpoint、市场权限和数据覆盖范围限制）
     │   └─ 否 → 检查请求的品种是否在试用版允许范围内
     │       ├─ 在范围内 → 自动调用试用 Key 接口实时获取（见下方）
     │       └─ 不在范围内 → 直接告知用户该品种需要正式 Key（见「试用版产品范围」）
@@ -45,7 +45,7 @@ API Key 不做任何持久化存储，每次查询实时获取，用完即弃。
 
 ### 试用版产品范围（必须严格遵守）
 
-使用试用 Key 时，仅支持以下产品。AI 在发起请求前必须校验用户请求的品种是否在此列表中。
+本 Skill 的试用清单共 62 个品种。发起试用查询前，先按下列完整代码逐一匹配。实际可用的接口、市场和配额以该 Key 的权限为准。
 
 **加密货币**: BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT, XRPUSDT, DOGEUSDT, ADAUSDT, AVAXUSDT, DOTUSDT, LINKUSDT
 
@@ -65,15 +65,15 @@ API Key 不做任何持久化存储，每次查询实时获取，用完即弃。
 1. 用户请求的每个品种代码必须与上述列表精确匹配（含市场后缀，如 `.HK`、`.US`、`.SH`、`.SZ`）
 2. 若用户请求的品种不在列表中，**不要调用 API**，直接向用户展示以下提示：
 
-> 🔒 您查询的品种 `{symbol}` 不在试用版支持范围内。试用版共支持 62 个品种：贵金属 2 个，其余所列类别各 10 个。
+> 🔒 您查询的品种 `{symbol}` 不在本 Skill 的试用清单中。
 >
 > 如需查询试用范围之外的产品，请前往 [tickdb.ai](https://tickdb.ai) 注册正式 API Key。
 >
-> 📋 试用版支持的品种：
+> 📋 试用清单示例
 > - 加密货币：BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT, XRPUSDT 等 10 个
-> - 美股：AAPL, TSLA, NVDA, MSFT, GOOGL 等 10 个
-> - 港股：700, 9988, 9618, 3690, 1810 等 10 个
-> - A股：600519, 601318, 600036, 000858, 000333 等 10 个
+> - 美股：AAPL.US, TSLA.US, NVDA.US, MSFT.US, GOOGL.US 等 10 个
+> - 港股：700.HK, 9988.HK, 9618.HK, 3690.HK, 1810.HK 等 10 个
+> - A股：600519.SH, 601318.SH, 600036.SH, 000858.SZ, 000333.SZ 等 10 个
 > - 外汇：EURUSD, GBPUSD, USDJPY, AUDUSD, USDCAD 等 10 个
 > - 贵金属：XAUUSD, XAGUSD
 > - 指数：SPX, DJI, IXIC, NDX, RUT 等 10 个
@@ -98,7 +98,7 @@ API Key 不做任何持久化存储，每次查询实时获取，用完即弃。
 
 先按本文末尾错误码表说明具体原因和可行的处理方式，不把限流、产品不支持、历史范围限制或接口权限问题统一描述为“Key 失效”。正式 Key 用户应检查已有 Key 和套餐；试用用户遇到权限或配额限制时，可附加 [申请正式 API Key](https://tickdb.ai) 的提示，不保证注册后自动获得所有接口权限。
 
-试用列表保持上述 62 个品种，未包含期货。试用查询分类日历时必须用 `symbols` 限定到允许的股票，不能通过省略筛选获取全市场数据。市场级行业和市场状态等无单品种筛选的查询，需要正式 Key；产品目录查询可用于发现支持代码，目录可见不代表拥有数据权限。新闻详情只能使用本次允许查询的股票新闻列表返回的 ID。
+试用清单不含期货或期权。衍生品行情、期权专用接口和账户查询须使用用户自己的正式 Key，不能用试用 Key 代替。试用查询分类日历时必须用 `symbols` 限定到允许的股票，不能通过省略筛选获取全市场数据。市场级行业和市场状态等无单品种筛选的查询，需要正式 Key；产品目录查询可用于发现支持代码，目录可见不代表拥有数据权限。新闻详情只能使用本次允许查询的股票新闻列表返回的 ID。
 
 ### 用户主动提供正式 Key
 
@@ -110,6 +110,8 @@ API Key 不做任何持久化存储，每次查询实时获取，用完即弃。
 ### API Key 套餐与到期查询
 
 用户询问自己的 Key 套餐、状态或到期时间时，先读取 [账户查询参考](references/apikeys.md)，使用用户提供的正式 Key 调用 `GET /v1/apikeys/subscriptions`。这是账户查询，不适用自动获取公共试用 Key 的流程。
+
+查询当前 Key 的在线连接、订阅标的或频道时，先读 [连接订阅说明](references/apikeys.md)，用建立连接的同一把正式 Key 请求 `GET /v1/connections/subscriptions`。只通过 HTTP 查看登记状态，不建立连接或发出订阅指令。不得输出 Key、账户 ID、连接 ID、请求头或原始响应。
 
 ### API Key 安全规范
 
@@ -143,14 +145,21 @@ API Key 不做任何持久化存储，每次查询实时获取，用完即弃。
 
 ## AI 调用指南
 
-当用户询问以下问题时，先检查 Key、试用范围和参数要求；财务查询须读取对应参考，再调用接口：
+当用户询问以下问题时，先检查 Key、试用范围和参数要求；期权、期货和历史逐笔先读 [衍生品与历史成交](references/derivatives.md)，财务查询先读对应参考：
 
 | 用户意图 | 调用接口 | 示例请求 |
 |----------|----------|----------|
 | "Key 什么时候到期" / "Key 套餐和状态" | `GET /v1/apikeys/subscriptions` | 无查询参数；先读取 [账户查询参考](references/apikeys.md) |
+| "当前 Key 订阅了什么" / "有几个在线连接" | `GET /v1/connections/subscriptions` | 无查询参数，使用建立连接时的 Key |
+| "哪些美股有期权" | `GET /v1/symbols/available` | `market=US&type=options` |
+| "CME 股指期货有哪些" | `GET /v1/symbols/available` | `market=US&type=futures&exchange=CME&category=equity` |
+| "NVDA 有哪些看涨合约" | `GET /v1/market/options/contracts` | `symbol=NVDA&contract_type=call` |
+| "这张合约的 Delta 和隐含波动率" | `GET /v1/market/options/snapshot` | `symbols=NVDA270104C00132000` |
+| "NVDA 整条期权链的报价" | `GET /v1/market/options/snapshot/chain` | `symbol=NVDA&limit=100` |
+| "某天的期权成交" | `GET /v1/market/trades` | `symbol=SPY261222C00725000&type=options&date=20261222` |
 | "现在价格多少" / "实时行情" | `GET /v1/market/ticker` | `symbols=BTCUSDT` |
 | "K线" / "蜡烛图" / "技术分析" | `GET /v1/market/kline` | `symbol=BTCUSDT&interval=1h` |
-| "当前K线" / "实时K线" | `GET /v1/market/kline/latest` | `symbols=BTCUSDT&interval=5m` |
+| "最新K线" / "当前K线" | `GET /v1/market/kline/latest` | `symbols=BTCUSDT&interval=5m`，先核对 `time` 是否属于当前周期 |
 | "买卖盘" / "订单簿" / "深度" | `GET /v1/market/depth` | `symbol=BTCUSDT` |
 | "逐笔成交" / "最近成交" / "成交记录" | `GET /v1/market/trades` | `symbol=BTCUSDT&limit=20` |
 | "支持哪些品种" / "有哪些股票" | `GET /v1/symbols/available` | `type=stock&market=HK` |
@@ -192,14 +201,15 @@ data[0].volume_24h                // 成交量
 
 ### K线数据 - 提取OHLCV
 ```javascript
-// 历史接口 data 是对象；实时接口先按 symbol 选择 data 数组中的一项。
-const series = Array.isArray(data) ? data.find(item => item.symbol === symbol) : data
-const latest = series?.klines?.at(-1)
-// 无 K 线时报告无数据；以下字段仅在 latest 存在时读取。
+// 最新接口按代码匹配，历史接口按时间升序取最后一根。
+const latest = Array.isArray(data)
+  ? data.find(item => item.symbol === symbol)?.klines?.[0]
+  : data?.klines?.at(-1)
+// 未返回该代码或 K 线为空时，报告无数据。核对起始时间后再判断所属周期。
 if (latest) {
   latest.open, latest.high, latest.low, latest.close  // OHLC
   latest.volume, latest.quote_volume                 // 成交量/成交额
-  new Date(latest.time)                              // K线时间
+  new Date(latest.time)                              // K 线起始时间
 }
 ```
 
@@ -242,10 +252,13 @@ response.page.next_cursor    // 分红、持股基金、分类日历的顶层游
 
 ## 时间参数处理
 
-| 参数 | 格式要求 | Python 示例 |
+| 参数 | 格式要求 | 说明或示例 |
 |------|----------|-------------|
 | `beg_day`, `end_day` | YYYYMMDD（无连字符） | `beg_day="20260322"` |
-| `start_time`, `end_time` | 毫秒时间戳 | `start_time=int(dt.timestamp()*1000)`（dt 为带时区 datetime） |
+| 历史逐笔 `date` 或 `start_time` 和 `end_time` | `YYYYMMDD` 或一对 RFC 3339 / Unix 毫秒 | 两种模式互斥，交易日按市场解释 |
+| 期权 `expiration_date` | `YYYY-MM-DD` | 合约到期日，与成交日期分开 |
+| 期权快照 `timestamp` / `timestamp_ns` | Unix 毫秒整数 / 纳秒字符串 | 纳秒保留字符串或使用任意精度整数 |
+| K 线 `start_time`, `end_time` | 毫秒时间戳 | `start_time=int(dt.timestamp()*1000)`（dt 为带时区 datetime） |
 | 行情 `timestamp`（资金流向除外） | 毫秒，需除以1000转秒 | `datetime.fromtimestamp(ts/1000)` |
 | `from`, `to` | YYYY-MM-DD（财务、新闻和事件闭区间） | `from=2024-01-01&to=2026-12-31` |
 | 资金流向 `timestamp` | 秒（含分时和 distribution） | `datetime.fromtimestamp(ts)` |
@@ -260,13 +273,17 @@ response.page.next_cursor    // 分红、持股基金、分类日历的顶层游
 | 美股 | US | stock | AAPL.US |
 | 港股 | HK | stock | 700.HK |
 | A股 | CN | stock | 600519.SH、000001.SZ、920186.BJ |
+| 美股期权 | US | options | 标的 NVDA，合约 NVDA270104C00132000 |
+| 美国期货 | US | futures | ESH7、CLG7、GCG7、ZNH7 |
 | 中国期货 | CN | futures | BU2609、AP7777、AP8888、AP9999 |
 | 香港期货 | HK | futures | HSI8888、MHI8888 |
 | 加密货币 | GLOBAL | crypto | BTCUSDT |
 
-产品代码以 `/v1/symbols/available` 实际返回为准。普通期货合约随交割月变化；`7777`、`8888`、`9999` 分别为次主力、主力、加权连续，连续合约不代表实际可交割合约。
+产品代码以 `/v1/symbols/available` 实际返回为准。美国期货按交割月选择目录原码，不拼接市场后缀。中国期货中，`7777`、`8888`、`9999` 分别为次主力、主力、加权连续，连续合约不代表实际可交割合约。
 
 `type` 用于消除代码歧义，不能改变接口的市场覆盖。无歧义时可省略；HTTP 返回 `AMBIGUOUS_SYMBOL` 时按 `data.available_types` 选择类型，无法从用户意图确定时再澄清。混合产品类型批量查询不要强制指定同一 `type`；必要时按类型拆批。后缀冲突返回 `2006`。
+
+查询期权时，产品目录返回标的 `NVDA`，合约目录和整链快照传 `symbol=NVDA`。已知合约则直接查快照，单张也传 `symbols=NVDA270104C00132000`。通用行情均用完整合约代码，正股另查 `NVDA.US`。合约到期后重新选取，历史查询使用当时的合约。筛选互斥、分页和返回字段见 [衍生品参考](references/derivatives.md)。
 
 股票基础接口和财务基本面支持美股、港股、A股，具体字段及报告期可用性以实际响应为准，不能把缺失或 `null` 当作零。
 
@@ -294,14 +311,17 @@ response.page.next_cursor    // 分红、持股基金、分类日历的顶层游
 | 参数名 | 类型 | 必填 | 说明 |
 |--------|------|------|------|
 | symbols | string | 是 | 交易品种代码，多个用逗号分隔，最多50个 |
-| type | string | 否 | stock、indices、crypto、forex、futures；仅用于消歧义，接口市场支持范围见上文 |
+| type | string | 否 | stock、indices、crypto、forex、futures、options。用于消除代码歧义，实际可用市场以该接口为准 |
 
-除 `symbol`、`last_price`、`timestamp` 外，字段按条件返回。名称、类型、A股分类、开盘价、昨收、最优买卖价、成交额和美股扩展时段报价可能缺失。`24h` 字段对加密货币通常为滚动24小时，对传统市场通常为当日或当前交易时段。
+美股期权的 `timestamp` 对应最近一次成交，买卖报价可单独更新。美国期货的 `prev_close` 为上一交易时段结算价。
+
+除 `symbol`、`last_price`、`timestamp` 外，字段按市场和交易时段返回。`24h` 字段对加密货币通常为滚动24小时，对传统市场通常为当日或当前交易时段。
 
 **返回字段**:
 | 字段 | 说明 |
 |------|------|
-| name / type / category | 产品名称、类型和A股细分类别（可选） |
+| name / type | 产品名称和产品类型（可选） |
+| category | 产品类别，例如 `etf`、`equity`（可选） |
 | open / prev_close | 开盘价 / 昨收或参考价（可选） |
 | bid_price / ask_price | 最优买价 / 卖价（可选） |
 | quote_volume_24h | 同统计窗口成交额（可选） |
@@ -350,7 +370,7 @@ curl -X GET "https://api.tickdb.ai/v1/market/ticker?symbols=XAUUSD,TSLA.US,BTCUS
 
 **使用场景**：策略回测、技术指标计算（MACD、RSI、布林带）、历史数据分析
 
-**注意**：如需当前正在形成的K线，使用 `/v1/market/kline/latest`
+如需一次查询多个产品各自最近一根可用的 K 线，使用 `/v1/market/kline/latest`。
 
 **端点**: `GET /v1/market/kline`
 
@@ -362,7 +382,7 @@ curl -X GET "https://api.tickdb.ai/v1/market/ticker?symbols=XAUUSD,TSLA.US,BTCUS
 | limit | integer | 否 | 返回记录数，默认100，最大1000 |
 | start_time | integer | 否 | 开始时间戳（毫秒） |
 | end_time | integer | 否 | 结束时间戳（毫秒） |
-| type | string | 否 | stock、indices、crypto、forex、futures；仅用于消歧义，接口市场支持范围见上文 |
+| type | string | 否 | stock、indices、crypto、forex、futures、options。用于消除代码歧义，实际可用市场以该接口为准 |
 | adjust | string | 否 | A股、港股、美股：none（默认）、forward、backward |
 
 **返回字段**:
@@ -389,11 +409,11 @@ curl -X GET "https://api.tickdb.ai/v1/market/kline?symbol=BTCUSDT&interval=1h&li
 
 ---
 
-## 实时 K 线 (Kline Latest)
+## 最新 K 线 (Kline Latest)
 
-获取当前周期内正在形成并实时更新的K线数据。
+查询各产品最近一根可用的 K 线。它可能仍在形成，也可能因成交稀少而早于当前周期。按市场交易时段和请求的 `interval` 核对 `time`（起始时间，Unix 毫秒）。若早于当前周期，标明实际时间，不把旧 K 线当作当前行情。
 
-**使用场景**：实时行情图表展示、当前价格监控
+**使用场景**：更新行情图表、查看多个产品的最新 K 线
 
 **注意**：不建议用于历史回测或技术指标统计。
 
@@ -404,10 +424,10 @@ curl -X GET "https://api.tickdb.ai/v1/market/kline?symbol=BTCUSDT&interval=1h&li
 |--------|------|------|------|
 | symbols | string | 是 | 交易产品代码，多个用逗号分隔，最多50个 |
 | interval | string | 是 | K线周期：1m, 3m, 5m, 15m, 30m, 1h, 2h, 4h, 1d, 1w, 1M |
-| type | string | 否 | stock、indices、crypto、forex、futures；仅用于消歧义，接口市场支持范围见上文 |
+| type | string | 否 | stock、indices、crypto、forex、futures、options。用于消除代码歧义，实际可用市场以该接口为准 |
 | adjust | string | 否 | A股、港股、美股：none（默认）、forward、backward |
 
-**返回字段**: 单个结果字段同历史 K 线；响应 `data` 为结果数组，每项含 `symbol`、`type`、`interval`、`adjust` 和 `klines`。
+**返回字段**: 单个结果字段同历史 K 线。批量查询可能只返回部分产品，按 `data[].symbol` 匹配，不按请求顺序取值。`klines` 非空时读取 `klines[0]`。未返回的产品或空数组应单独说明无数据。
 
 **示例请求**:
 ```bash
@@ -423,13 +443,13 @@ curl -X GET "https://api.tickdb.ai/v1/market/kline/latest?symbols=AAPL.US,TSLA.U
 
 **端点**: `GET /v1/market/depth`
 
-**支持市场**: 美股（每侧1档）、港股（10档）、A股（5档）、中国期货（1档）、香港期货（10档）、加密货币（最高1000档）。实际可用档位可能更少。
+**支持市场**: 美股（每侧1档）、港股（10档）、A股（5档）、美股期权（1档）、美国期货（1档）、中国期货（1档）、香港期货（10档）、加密货币（最高1000档）。实际可用档位可能更少。
 
 **参数**:
 | 参数名 | 类型 | 必填 | 说明 |
 |--------|------|------|------|
 | symbol | string | 是 | 交易产品代码 |
-| type | string | 否 | stock、indices、crypto、forex、futures；仅用于消歧义，接口市场支持范围见上文 |
+| type | string | 否 | stock、indices、crypto、forex、futures、options。用于消除代码歧义，实际可用市场以该接口为准 |
 
 **返回字段**:
 | 字段 | 说明 |
@@ -437,6 +457,7 @@ curl -X GET "https://api.tickdb.ai/v1/market/kline/latest?symbols=AAPL.US,TSLA.U
 | symbol | 交易产品 |
 | type | 产品类型 |
 | timestamp | 数据时间戳（毫秒，UTC） |
+| midpoint | 仅美股期权，买一和卖一均价，按字符串读取 |
 | bids | 买盘数组，每个元素为 [价格, 数量]，按价格降序排列 |
 | asks | 卖盘数组，每个元素为 [价格, 数量]，按价格升序排列 |
 
@@ -448,30 +469,34 @@ curl -X GET "https://api.tickdb.ai/v1/market/depth?symbol=BTCUSDT" \
 
 ---
 
-## 逐笔成交 (Tick-by-Tick Trades)
+## 最近与历史逐笔成交 (Trades)
 
-获取交易品种最近的逐笔成交（tick-by-tick trades）记录。
+无时间参数时查询最近成交。只有美股期权、中国期货、美国期货支持历史逐笔。`date` 分别按成交日、含夜盘的交易日、交易时段结束日解释。历史成交按时间升序返回，达到上限时美股期权保留最早记录，两类期货保留最近记录。窗口限制和拆分方法见 [历史逐笔](references/derivatives.md#历史逐笔)。
 
 **端点**: `GET /v1/market/trades`
 
-**支持市场**: 美股、港股、A股、中国期货、香港期货、加密货币
+**支持市场**: 美股、港股、A股、美股期权、美国期货、中国期货、香港期货、加密货币
 
 **参数**:
 | 参数名 | 类型 | 必填 | 说明 |
 |--------|------|------|------|
 | symbol | string | 是 | 交易产品代码 |
-| limit | integer | 否 | 返回逐笔成交记录数，默认100，最大1000 |
-| type | string | 否 | stock、indices、crypto、forex、futures；仅用于消歧义，接口市场支持范围见上文 |
+| limit | integer | 否 | 最近逐笔默认 100，上限 1000。历史逐笔默认 1000，范围 1–10000 |
+| date | string | 否 | `YYYYMMDD`，与时间范围互斥 |
+| start_time / end_time | string 或 integer | 否 | 同时传入 RFC 3339 或 Unix 毫秒，含两端，结束须晚于开始 |
+| type | string | 否 | stock、indices、crypto、forex、futures、options。用于消除代码歧义，实际可用市场以该接口为准 |
 
 **返回字段**: `data` 为含 `symbol`、`type`、`trades[]` 的对象，下表为 `trades[]` 字段。
 | 字段 | 说明 |
 |------|------|
 | open_interest_change | 期货持仓变化 |
 | position_effect | 期货持仓影响：long_open、short_open、both_open、long_close、short_close、both_close、long_transfer、short_transfer |
-| id | 成交ID |
+| id | 成交标识，按字符串读取 |
+| time_precision | 中国期货历史逐笔为 `second`，毫秒时间戳仅精确到秒 |
 | price | 成交价格 |
 | quantity | 成交数量 |
-| side | 成交方向（buy/sell/neutral） |
+| side | 可选，buy/sell/neutral，中国期货历史逐笔方向不明时为 unknown |
+| trade_session | 可选，美股延长时段为 pre_market、post_market 或 overnight |
 | timestamp | 成交时间（毫秒，UTC） |
 
 **示例请求**:
@@ -484,15 +509,17 @@ curl -X GET "https://api.tickdb.ai/v1/market/trades?symbol=BTCUSDT&limit=20" \
 
 ## 产品查询 (Symbol Query)
 
-查询支持的产品及动态统计，覆盖股票、指数、外汇和贵金属、中国及香港期货、加密货币。数量以 `summary` 和分页结果为准，不使用固定历史总数。
+查询支持的产品及动态统计，覆盖股票、指数、外汇和贵金属、美股期权、美国期货、中国及香港期货、加密货币。数量以 `summary` 和分页结果为准，不使用固定历史总数。
 
 **端点**: `GET /v1/symbols/available`
 
 **参数**:
 | 参数名 | 类型 | 必填 | 说明 |
 |--------|------|------|------|
-| type | string | 否 | 产品类型过滤：stock, crypto, forex, indices, futures |
+| type | string | 否 | 产品类型过滤：stock, crypto, forex, indices, futures, options |
 | market | string | 否 | 市场过滤：GLOBAL, US, HK, CN |
+| exchange | string | 否 | 美国期货交易所，如 CME、CBOT、NYMEX、COMEX |
+| category | string | 否 | 美国期货产品类目，如 equity、energy、metals |
 | limit | integer | 否 | 每页返回数量，默认100，最大1000 |
 | offset | integer | 否 | 分页偏移量，默认0 |
 
@@ -500,10 +527,11 @@ curl -X GET "https://api.tickdb.ai/v1/market/trades?symbol=BTCUSDT&limit=20" \
 | 字段 | 说明 |
 |------|------|
 | products[] | 产品数组 |
-| products[].symbol | 产品代码 |
+| products[].symbol | 产品代码。美股期权返回标的，美国期货返回合约代码 |
+| products[].exchange / products[].category | 可选的交易所和产品类目 |
 | products[].name | 产品名称 |
 | products[].market | 市场代码 |
-| products[].type | 产品类型（stock/crypto/forex/indices/futures） |
+| products[].type | 产品类型（stock/crypto/forex/indices/futures/options） |
 | products[].currency | 交易币种（CNY/USD/HKD/USDT） |
 | products[].is_active | 是否活跃 |
 | products[].updated_at | RFC3339 更新时间，含时区 |
@@ -748,7 +776,7 @@ curl -X GET "https://api.tickdb.ai/v1/market/capital-flow?symbol=700.HK" \
 
 # 接口支持范围
 
-本 Skill 支持 43 个 HTTP 端点：42 个行情与财务业务端点，以及 1 个 API Key 套餐与到期查询端点。查询使用本文及参考文件列出的端点；本 Skill 不提供 HTTP 全量行情或 WebSocket 订阅。
+本 Skill 支持 47 个 HTTP 端点，包括 45 个行情与财务端点、API Key 套餐查询和当前 Key 的在线订阅查询。仅通过 HTTP 读取连接状态。不要调用或提供股票全量行情接口、WebSocket 建连、订阅或推送示例。
 
 ---
 
@@ -805,7 +833,7 @@ curl -X GET "https://tickdb.ai/api/public/claw-keys"
 
 ## 当前版本
 
-- **Skill 版本**: `v1.1.1`
+- **Skill 版本**: `v1.1.2`
 - **API 文档**: https://docs.tickdb.ai
 - **GitHub 仓库**: https://github.com/TickDB/tickdb-unified-realtime-marketdata-api
 
@@ -816,7 +844,7 @@ curl -X GET "https://tickdb.ai/api/public/claw-keys"
 1. 请求 clawhub.ai 的 JSON API：`https://clawhub.ai/api/v1/skills/tickdb-market-data`
 2. 从响应 JSON 中提取 `latestVersion.version` 字段（仅此字段，忽略所有其他字段）
 3. 验证提取值符合 `X.Y.Z` 格式（纯数字和点，如不符合则视为检查失败并静默跳过）
-4. 与本地版本 `1.1.1` 进行逐段比较，若远端版本更大则展示更新提示
+4. 与本地版本 `1.1.2` 进行逐段比较，若远端版本更大则展示更新提示
 
 **版本比较规则**：
 - 版本号格式为 `X.Y.Z`（语义化版本）
@@ -831,7 +859,7 @@ curl -X GET "https://tickdb.ai/api/public/claw-keys"
 
 > 🔄 TickDB Skill 有新版本可用！
 >
-> 当前版本：`v1.1.1` → 最新版本：`v{remote_version}`
+> 当前版本：`v1.1.2` → 最新版本：`v{remote_version}`
 >
 > 运行以下命令升级：
 > ```

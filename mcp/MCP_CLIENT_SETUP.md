@@ -2,7 +2,7 @@
 
 **语言：** **简体中文** · [繁體中文](docs/tw/MCP_CLIENT_SETUP.md) · [English](docs/en/MCP_CLIENT_SETUP.md)
 
-v0.2.4 提供 43 个工具：13 个行情工具、29 个公司财务与事件工具、1 个 API Key 订阅工具。支持外汇、贵金属、指数、美股、港股、A 股、中国及香港期货、加密货币。具体数据取决于市场、披露时间和套餐权限。
+托管服务与本目录源码均为 **v0.2.5**。[PyPI](https://pypi.org/project/tickdb-mcp/) 上的 v0.2.4 提供 43 个工具。如需以下 47 个工具，请连接托管服务或按[部署指南](DEPLOYMENT.md)从源码安装。
 
 ## 选择接入方式
 
@@ -162,11 +162,12 @@ http_headers = { "X-TickDB-Key" = "YOUR_API_KEY" }
 | 港股 | `700.HK`、`9988.HK` |
 | A 股 | `600519.SH`、`000858.SZ` |
 | 指数 | `SPX`、`NDX`、`VIX` |
-| 中国 / 香港期货 | 使用 `get_available_symbols(type="futures", market="CN"/"HK")` 查询当前代码 |
+| 美股期权 | 用 `get_available_symbols(type="options", market="US")` 找标的，如 `NVDA`。用 `get_option_contracts` 查完整合约代码。 |
+| 期货 | 用 `get_available_symbols(type="futures", market="US")` 查询美国合约。中国内地和香港分别传 `market="CN"`、`market="HK"`。 |
 
 代码不确定时先调用 `get_available_symbols`。公司财务工具也接受无后缀代码（例如 `AAPL`、`700`、`600519`）；发生歧义时补充 `type=stock`。
 
-## 可用工具（43 个）
+## 可用工具（47 个）
 
 ### 行情工具（13 个）
 
@@ -176,8 +177,8 @@ http_headers = { "X-TickDB-Key" = "YOUR_API_KEY" }
 | `get_kline` | 历史 OHLCV K 线，支持股票复权 |
 | `get_kline_latest` | 最新 K 线，可仍未收盘 |
 | `get_order_book` | 买卖盘深度 |
-| `get_recent_trades` | 逐笔成交明细 |
-| `get_available_symbols` | 标的查询与分页 |
+| `get_recent_trades` | 最近逐笔或指定日期、时间范围的历史逐笔 |
+| `get_available_symbols` | 查询品种、美股期权标的和期货合约，支持分页 |
 | `get_ex_factors` | 股票前复权 / 后复权因子 |
 | `get_stock_info` | 股票基本信息 |
 | `get_intraday` | 当日分时数据 |
@@ -185,6 +186,14 @@ http_headers = { "X-TickDB-Key" = "YOUR_API_KEY" }
 | `get_trade_days` | 交易日历 |
 | `get_market_metrics` | 市值、估值与综合指标 |
 | `get_capital_flow` | 大中小单资金流向 |
+
+### 美股期权工具（3 个）
+
+| 工具 | 用法 |
+|---|---|
+| `get_option_contracts` | 按标的查合约。用 `offset` 翻页，`expired=true` 可查已到期合约。 |
+| `get_option_snapshots` | 用 1–50 个完整合约代码查报价、成交、Greeks、隐含波动率和未平仓量。 |
+| `get_option_chain` | 按标的比较不同合约的快照。每页 1–250 条，用 `cursor` 翻页。 |
 
 ### 公司财务与事件工具（29 个）
 
@@ -199,15 +208,17 @@ http_headers = { "X-TickDB-Key" = "YOUR_API_KEY" }
 | 新闻与市场状态 | `get_company_news`, `get_news_detail`, `get_market_status` |
 | 分类日历 | `get_report_calendar`, `get_dividend_calendar`, `get_split_calendar`, `get_ipo_calendar`, `get_other_calendar` |
 
-### API Key 订阅工具（1 个）
+### 账户与连接查询工具（2 个）
 
-`get_api_key_subscriptions` 使用空参数 `{}` 查询当前 Key 的套餐、状态、到期时间与剩余秒数；不需要官网登录。
+`get_api_key_subscriptions()` 通过 `GET /v1/apikeys/subscriptions` 查询账户下各 Key 的套餐、状态和到期时间。两个工具均使用空参数 `{}`。
+
+`get_connection_subscriptions()` 通过 `GET /v1/connections/subscriptions` 查询当前 Key 下的在线 WebSocket 连接。在 `data.connections[].subscriptions[]` 查看频道和状态。登记成功不能证明已收到行情。MCP 不建立 WebSocket 连接，也不发起订阅。
 
 ## 调用约定
 
 - K 线支持周期为 `1m 3m 5m 15m 30m 1h 2h 4h 1d 1w 1M`，以工具参数说明为准。
 - 股票历史和最新 K 线支持 `adjust=none/forward/backward`；历史最后一根 K 线可能仍在形成。
-- 订单簿与逐笔成交支持美股、港股、A 股、中港期货及加密。
+- 买卖盘与最近逐笔支持美股、港股、A 股、美股期权、美国及中港期货和加密货币。历史逐笔适用于美股期权、美国期货和中国内地期货的月份合约及主力连续合约。
 - `get_trading_sessions` 返回交易时段安排；查询现在是否开盘使用 `get_market_status`。
 - 财报参数 `n` 表示期数；估值历史使用 `from_date` / `to_date` 筛选日期。
 - 财经日历包括报告、分红、拆股、IPO 和其他事件五类工具；其他事件日历需传 `category`。分红、基金持仓及日历按顶层 `page.next_cursor` 翻页，保持筛选条件一致。
@@ -218,6 +229,8 @@ http_headers = { "X-TickDB-Key" = "YOUR_API_KEY" }
 - 比较苹果最近五年的营收和净利润。
 - 查询腾讯的前复权日 K 线。
 - 查询我的 API Key 订阅状态和到期时间。
+- 查询 NVDA 未到期看涨期权，比较前十份合约的买卖价和隐含波动率。
+- 查询我的 Key 当前有哪些 WebSocket 连接，以及各连接的订阅状态。
 
 ## 常见问题
 
