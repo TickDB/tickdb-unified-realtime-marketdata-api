@@ -448,7 +448,7 @@ npx clawhub@latest install tickdb-market-data
 <a id="mcp"></a>
 ### MCP — 永久整合
 
-託管 MCP 和本倉庫原始碼 v0.2.5 支援 47 個 HTTP GET 介面，不含上述三市場全量快照。[PyPI 版](https://pypi.org/project/tickdb-mcp/) v0.2.4 支援 43 個介面，不含三個美股期權專用查詢和線上連線訂閱查詢。即時推送請直接接入 [WebSocket](#websocket)。
+TickDB MCP v0.2.5 支援 47 個 HTTP GET 介面，不含上述三市場全量快照。可連接託管服務，也可從 [PyPI](https://pypi.org/project/tickdb-mcp/) 或本倉庫原始碼安裝。即時推送請直接接入 [WebSocket](#websocket)。
 
 一次設定，讓 AI 助理透過 MCP 服務使用 **47 個工具：13 個行情工具、29 個公司財務與基本面工具、3 個美股期權工具、2 個帳戶與連線查詢工具**。
 

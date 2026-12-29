@@ -448,7 +448,7 @@ Or copy the complete [`SKILL/` directory](SKILL/) into your client's skills dire
 <a id="mcp"></a>
 ### MCP — Permanent Integration
 
-Hosted MCP and the v0.2.5 source support 47 HTTP GET endpoints, excluding the three full-market stock snapshots. [PyPI](https://pypi.org/project/tickdb-mcp/) v0.2.4 supports 43 endpoints, excluding the three dedicated US options queries and the query for subscriptions on active connections. Connect directly to [WebSocket](#websocket) for streaming.
+TickDB MCP v0.2.5 supports 47 HTTP GET endpoints, excluding the three full-market stock snapshots. Connect to the hosted service or install from [PyPI](https://pypi.org/project/tickdb-mcp/) or source. Connect directly to [WebSocket](#websocket) for streaming.
 
 One-time setup gives AI assistants access to **47 MCP tools: 13 market data tools, 29 company financials and fundamentals tools, 3 US options tools, and 2 account and connection tools**.
 

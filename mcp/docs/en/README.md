@@ -4,7 +4,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-lightgrey.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey.svg)](../../LICENSE)
 
-> The hosted service and this source tree are **v0.2.5**. The v0.2.4 package on [PyPI](https://pypi.org/project/tickdb-mcp/) provides 43 tools. To use all 47 tools below, connect to the hosted service or install from source.
+> TickDB MCP **v0.2.5** provides 47 tools. Connect to the hosted service, install `tickdb-mcp==0.2.5` from [PyPI](https://pypi.org/project/tickdb-mcp/), or follow the steps below to install from source.
 
 **TickDB-MCP** connects AI assistants through the [Model Context Protocol](https://modelcontextprotocol.io) with 13 general market data tools, 3 US options tools, 29 fundamentals and event tools, and 2 account and connection tools. Each tool maps to one [TickDB REST API](https://docs.tickdb.ai) GET request. Connect directly to WebSocket for streaming data.
 

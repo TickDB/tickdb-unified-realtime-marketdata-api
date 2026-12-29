@@ -4,7 +4,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-lightgrey.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey.svg)](LICENSE)
 
-> 托管服务与本目录源码均为 **v0.2.5**。[PyPI](https://pypi.org/project/tickdb-mcp/) 上的 v0.2.4 提供 43 个工具。如需以下 47 个工具，请连接托管服务或按下方步骤从源码安装。
+> TickDB MCP **v0.2.5** 提供 47 个工具。可连接托管服务，也可从 [PyPI](https://pypi.org/project/tickdb-mcp/) 安装 `tickdb-mcp==0.2.5` 或按下方步骤从源码安装。
 
 **TickDB-MCP** 通过 [Model Context Protocol](https://modelcontextprotocol.io) 为 AI 助手提供 13 个通用行情工具、3 个美股期权工具、29 个公司财务与基本面工具、2 个账户与连接查询工具。每个工具对应一个 [TickDB REST API](https://docs.tickdb.ai) GET 请求，实时推送请直接接入 WebSocket。
 

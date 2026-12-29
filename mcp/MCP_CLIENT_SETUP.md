@@ -2,7 +2,7 @@
 
 **语言：** **简体中文** · [繁體中文](docs/tw/MCP_CLIENT_SETUP.md) · [English](docs/en/MCP_CLIENT_SETUP.md)
 
-托管服务与本目录源码均为 **v0.2.5**。[PyPI](https://pypi.org/project/tickdb-mcp/) 上的 v0.2.4 提供 43 个工具。如需以下 47 个工具，请连接托管服务或按[部署指南](DEPLOYMENT.md)从源码安装。
+TickDB MCP **v0.2.5** 提供 47 个工具。可连接托管服务、从 [PyPI](https://pypi.org/project/tickdb-mcp/) 安装 `tickdb-mcp==0.2.5`，或按[部署指南](DEPLOYMENT.md)从源码安装。升级后请刷新客户端的工具列表。
 
 ## 选择接入方式
 

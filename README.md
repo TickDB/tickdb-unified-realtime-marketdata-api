@@ -448,7 +448,7 @@ npx clawhub@latest install tickdb-market-data
 <a id="mcp"></a>
 ### MCP — 永久集成
 
-托管 MCP 和本仓库源码 v0.2.5 支持 47 个 HTTP GET 接口，不含上述三市场全量快照。[PyPI 版](https://pypi.org/project/tickdb-mcp/) v0.2.4 支持 43 个接口，不含三个美股期权专用查询和在线连接订阅查询。实时推送请直接接入 [WebSocket](#websocket)。
+TickDB MCP v0.2.5 支持 47 个 HTTP GET 接口，不含上述三市场全量快照。可连接托管服务，也可从 [PyPI](https://pypi.org/project/tickdb-mcp/) 或本仓库源码安装。实时推送请直接接入 [WebSocket](#websocket)。
 
 一次配置，让 AI 助手通过 MCP 服务使用 **47 个工具：13 个行情工具、29 个公司财务与基本面工具、3 个美股期权工具、2 个账户与连接查询工具**。
 

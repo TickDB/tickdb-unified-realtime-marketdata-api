@@ -4,7 +4,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-lightgrey.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey.svg)](../../LICENSE)
 
-> 託管服務與本目錄原始碼均為 **v0.2.5**。[PyPI](https://pypi.org/project/tickdb-mcp/) 上的 v0.2.4 提供 43 個工具。如需以下 47 個工具，請連接託管服務或依照下方步驟從原始碼安裝。
+> TickDB MCP **v0.2.5** 提供 47 個工具。可連接託管服務，也可從 [PyPI](https://pypi.org/project/tickdb-mcp/) 安裝 `tickdb-mcp==0.2.5` 或依照下方步驟從原始碼安裝。
 
 **TickDB-MCP** 透過 [Model Context Protocol](https://modelcontextprotocol.io) 為 AI 助理提供 13 個通用行情工具、3 個美股期權工具、29 個公司財務與基本面工具、2 個帳戶與連線查詢工具。每個工具對應一個 [TickDB REST API](https://docs.tickdb.ai) GET 請求，即時推送請直接接入 WebSocket。
 

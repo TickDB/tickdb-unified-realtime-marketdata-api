@@ -6,12 +6,12 @@ The package supports **Python 3.11+**, local **stdio**, and **Streamable HTTP**.
 
 ## Install
 
-The following commands install the latest published [PyPI package](https://pypi.org/project/tickdb-mcp/) and show its version. If you get 0.2.4 (43 tools), follow the [source installation guide](https://github.com/TickDB/tickdb-unified-realtime-marketdata-api/blob/main/mcp/docs/en/README.md) for the 0.2.5 tools. The hosted service and Python package have separate release cycles.
+Create a virtual environment and install `tickdb-mcp` 0.2.5 from [PyPI](https://pypi.org/project/tickdb-mcp/). If you already use a virtual environment, activate it and run the last two commands to upgrade and check the installed version.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install tickdb-mcp
+python -m pip install --upgrade tickdb-mcp==0.2.5
 python -m pip show tickdb-mcp
 ```
 

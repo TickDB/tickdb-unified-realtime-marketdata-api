@@ -2,7 +2,7 @@
 
 **Other languages:** [简体中文](../../MCP_CLIENT_SETUP.md) · [繁體中文](../tw/MCP_CLIENT_SETUP.md)
 
-The hosted service and this source tree are **v0.2.5**. The v0.2.4 package on [PyPI](https://pypi.org/project/tickdb-mcp/) provides 43 tools. To use all 47 tools below, connect to the hosted service or [install from source](DEPLOYMENT.md).
+TickDB MCP **v0.2.5** provides 47 tools. Connect to the hosted service, install `tickdb-mcp==0.2.5` from [PyPI](https://pypi.org/project/tickdb-mcp/), or [install from source](DEPLOYMENT.md). Refresh your client’s tool list after upgrading.
 
 ## Choose a connection
 
